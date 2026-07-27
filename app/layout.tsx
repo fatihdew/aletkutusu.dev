@@ -1,22 +1,41 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
+const inter = Inter({
+    subsets: ["latin"],
+    variable: "--font-inter",
+    display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Alet Kutusu",
-  description: "Günlük hayatta ihtiyacınıza yarayacak online araçlar",
+    title: "aletkutusu.dev — Free Online Tools",
+    description:
+        "Free online tools including QR Code Generator, Financial Calculators, Password Generator, Converters and more.",
 };
 
+const themeInitScript = `
+(function () {
+  try {
+    var stored = localStorage.getItem("theme");
+    var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var dark = stored ? stored === "dark" : prefersDark;
+    if (dark) document.documentElement.classList.add("dark");
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
+                                       children,
+                                   }: Readonly<{
+    children: React.ReactNode;
 }>) {
-  return (
-    <html lang="tr">
-      <body className="min-h-full flex flex-col" suppressHydrationWarning={true}>
-        {children}
-      </body>
-    </html>
-  );
+    return (
+        <html lang="en" className={inter.variable} suppressHydrationWarning>
+        <head>
+            <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        </head>
+        <body>{children}</body>
+        </html>
+    );
 }
