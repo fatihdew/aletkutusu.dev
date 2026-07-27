@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
+import { Inter, Cinzel } from "next/font/google";
+import "./globals3.css";
 
 const inter = Inter({
     subsets: ["latin"],
     variable: "--font-inter",
+    display: "swap",
+});
+
+const cinzel = Cinzel({
+    subsets: ["latin"],
+    weight: ["600", "700", "900"],
+    variable: "--font-display",
     display: "swap",
 });
 
@@ -31,7 +38,11 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className={inter.variable} suppressHydrationWarning>
+        <html
+            lang="en"
+            className={`${inter.variable} ${cinzel.variable}`}
+            suppressHydrationWarning
+        >
         <head>
             <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         </head>

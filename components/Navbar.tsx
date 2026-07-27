@@ -41,7 +41,7 @@ export default function Navbar() {
           <span className="navbar-logo-icon" aria-hidden="true">
             <Wrench size={18} strokeWidth={2.25} />
           </span>
-                    <span className="navbar-logo-text">aletkutusu.dev</span>
+                    <span className="navbar-logo-text font-display">aletkutusu.dev</span>
                 </Link>
 
                 <nav className="navbar-links" aria-label="Primary navigation">

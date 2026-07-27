@@ -92,7 +92,7 @@ export default function Home() {
           <section id="home" className="hero">
             <div className="hero-glow" aria-hidden="true" />
             <div className="hero-inner">
-              <h1 className="hero-title fade-in">
+              <h1 className="hero-title font-display">
                 Free Online Tools for Everyday Needs
               </h1>
               <p className="hero-subtitle fade-in fade-in-delay-1">
@@ -129,7 +129,7 @@ export default function Home() {
           <section id="tools" className="tools-section">
             <div className="section-inner">
               <div className="section-header">
-                <h2 className="section-title">Popular Tools</h2>
+                <h2 className="section-title font-display">Popular Tools</h2>
                 <p className="section-subtitle">
                   Handy utilities, ready whenever you need them.
                 </p>
@@ -145,7 +145,7 @@ export default function Home() {
 
           <section id="about" className="cta-section">
             <div className="cta-card">
-              <h2 className="cta-title">More Tools Coming Soon</h2>
+              <h2 className="cta-title font-display">More Tools Coming Soon</h2>
               <p className="cta-subtitle">
                 We&apos;re continuously adding new free online utilities.
               </p>
