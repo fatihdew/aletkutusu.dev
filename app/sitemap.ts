@@ -1,0 +1,20 @@
+import type { MetadataRoute } from "next";
+
+const siteUrl = "https://aletkutusu.dev";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+    return [
+        {
+            url: siteUrl,
+            lastModified: new Date("2026-07-28"),
+            changeFrequency: "weekly",
+            priority: 1,
+        },
+        {
+            url: `${siteUrl}/qr-kod-olusturucu`,
+            lastModified: new Date("2026-07-28"),
+            changeFrequency: "monthly",
+            priority: 0.9,
+        },
+    ];
+}

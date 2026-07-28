@@ -4,9 +4,20 @@ import Footer from "@/components/Footer";
 import QrCodeGenerator from "./qr-code-generator";
 
 export const metadata: Metadata = {
-    title: "QR Kod Oluşturucu | aletkutusu.dev",
+    title: "QR Kod Oluşturucu",
     description:
         "Bağlantı, metin, kişi ve Wi-Fi bilgileri için ücretsiz QR kod oluşturun.",
+    alternates: {
+        canonical: "/qr-kod-olusturucu",
+    },
+    openGraph: {
+        type: "website",
+        locale: "tr_TR",
+        url: "/qr-kod-olusturucu",
+        title: "Ücretsiz QR Kod Oluşturucu",
+        description:
+            "Bağlantı, metin, kişi ve Wi-Fi bilgileri için renkli ve logolu QR kodlar oluşturun.",
+    },
 };
 
 export default function QrCodeGeneratorPage() {

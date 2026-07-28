@@ -9,9 +9,29 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-    title: "aletkutusu.dev — Ücretsiz Çevrimiçi Araçlar",
+    metadataBase: new URL("https://aletkutusu.dev"),
+    title: {
+        default: "aletkutusu.dev — Ücretsiz Çevrimiçi Araçlar",
+        template: "%s | aletkutusu.dev",
+    },
     description:
         "QR kod oluşturucu, finans hesaplayıcıları, şifre oluşturucu, dönüştürücüler ve daha fazlasını içeren ücretsiz çevrimiçi araçlar.",
+    alternates: {
+        canonical: "/",
+    },
+    openGraph: {
+        type: "website",
+        locale: "tr_TR",
+        url: "/",
+        siteName: "aletkutusu.dev",
+        title: "aletkutusu.dev — Ücretsiz Çevrimiçi Araçlar",
+        description:
+            "Günlük ihtiyaçlarınız için hızlı, sade ve ücretsiz çevrimiçi araçlar.",
+    },
+    robots: {
+        index: true,
+        follow: true,
+    },
 };
 
 const themeInitScript = `
