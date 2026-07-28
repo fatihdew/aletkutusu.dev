@@ -6,10 +6,10 @@ import { Wrench, Moon, Sun } from "lucide-react";
 import { GithubIcon } from "./icons";
 
 const navLinks = [
-    { label: "Home", href: "#home" },
-    { label: "Tools", href: "#tools" },
-    { label: "Categories", href: "#categories" },
-    { label: "About", href: "#about" },
+    { label: "Ana Sayfa", href: "/#home" },
+    { label: "Araçlar", href: "/#tools" },
+    { label: "Kategoriler", href: "/#categories" },
+    { label: "Hakkında", href: "/#about" },
 ];
 
 export default function Navbar() {
@@ -21,6 +21,8 @@ export default function Navbar() {
             "(prefers-color-scheme: dark)"
         ).matches;
         const dark = stored ? stored === "dark" : prefersDark;
+        // The initial client-only theme must be synchronized with localStorage.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsDark(dark);
         document.documentElement.classList.toggle("dark", dark);
     }, []);
@@ -37,14 +39,14 @@ export default function Navbar() {
     return (
         <header className="navbar">
             <div className="navbar-inner">
-                <Link href="#home" className="navbar-logo" aria-label="aletkutusu.dev home">
+                <Link href="/#home" className="navbar-logo" aria-label="aletkutusu.dev ana sayfa">
           <span className="navbar-logo-icon" aria-hidden="true">
             <Wrench size={18} strokeWidth={2.25} />
           </span>
                     <span className="navbar-logo-text">aletkutusu.dev</span>
                 </Link>
 
-                <nav className="navbar-links" aria-label="Primary navigation">
+                <nav className="navbar-links" aria-label="Ana menü">
                     {navLinks.map((link) => (
                         <a key={link.label} href={link.href} className="navbar-link">
                             {link.label}
@@ -65,7 +67,7 @@ export default function Navbar() {
                 <button
                     type="button"
                     className="icon-btn"
-                    aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                    aria-label={isDark ? "Açık temaya geç" : "Koyu temaya geç"}
                     aria-pressed={isDark}
                     onClick={toggleTheme}
                 >

@@ -9,9 +9,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-    title: "aletkutusu.dev — Free Online Tools",
+    title: "aletkutusu.dev — Ücretsiz Çevrimiçi Araçlar",
     description:
-        "Free online tools including QR Code Generator, Financial Calculators, Password Generator, Converters and more.",
+        "QR kod oluşturucu, finans hesaplayıcıları, şifre oluşturucu, dönüştürücüler ve daha fazlasını içeren ücretsiz çevrimiçi araçlar.",
 };
 
 const themeInitScript = `
@@ -31,7 +31,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className={inter.variable} suppressHydrationWarning>
+        <html lang="tr" className={inter.variable} suppressHydrationWarning>
         <head>
             <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         </head>

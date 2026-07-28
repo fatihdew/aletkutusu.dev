@@ -1,11 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
 export interface Tool {
     name: string;
     description: string;
     category: string;
     icon: LucideIcon;
+    href?: string;
     comingSoon?: boolean;
 }
 
@@ -14,15 +16,16 @@ export default function ToolCard({
                                      description,
                                      category,
                                      icon: Icon,
+                                     href,
                                      comingSoon = true,
                                  }: Tool) {
-    return (
-        <article className="tool-card" tabIndex={0}>
+    const content = (
+        <>
             <div className="tool-card-top">
                 <div className="tool-card-icon" aria-hidden="true">
                     <Icon size={20} strokeWidth={2} />
                 </div>
-                {comingSoon && <span className="badge badge-soon">Coming Soon</span>}
+                {comingSoon && <span className="badge badge-soon">Yakında</span>}
             </div>
 
             <h3 className="tool-card-title">{name}</h3>
@@ -32,8 +35,22 @@ export default function ToolCard({
                 <span className="badge badge-category">{category}</span>
                 <span className="tool-card-arrow" aria-hidden="true">
           <ArrowUpRight size={18} />
-        </span>
+                </span>
             </div>
+        </>
+    );
+
+    if (href) {
+        return (
+            <Link href={href} className="tool-card" aria-label={`${name} aracını aç`}>
+                {content}
+            </Link>
+        );
+    }
+
+    return (
+        <article className="tool-card" tabIndex={0}>
+            {content}
         </article>
     );
 }
