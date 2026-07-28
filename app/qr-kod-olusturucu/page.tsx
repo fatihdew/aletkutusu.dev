@@ -18,6 +18,12 @@ export const metadata: Metadata = {
         description:
             "Bağlantı, metin, kişi ve Wi-Fi bilgileri için renkli ve logolu QR kodlar oluşturun.",
     },
+    twitter: {
+        card: "summary_large_image",
+        title: "Ücretsiz QR Kod Oluşturucu",
+        description:
+            "Bağlantı, metin, kişi ve Wi-Fi bilgileri için renkli ve logolu QR kodlar oluşturun.",
+    },
 };
 
 export default function QrCodeGeneratorPage() {

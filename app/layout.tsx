@@ -28,6 +28,12 @@ export const metadata: Metadata = {
         description:
             "Günlük ihtiyaçlarınız için hızlı, sade ve ücretsiz çevrimiçi araçlar.",
     },
+    twitter: {
+        card: "summary_large_image",
+        title: "aletkutusu.dev — Ücretsiz Çevrimiçi Araçlar",
+        description:
+            "Günlük ihtiyaçlarınız için hızlı, sade ve ücretsiz çevrimiçi araçlar.",
+    },
     robots: {
         index: true,
         follow: true,
