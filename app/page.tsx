@@ -33,6 +33,8 @@ const tools: Tool[] = [
         "Finansal bağımsızlığa ulaşmanızın kaç yıl süreceğini tahmin edin.",
     category: "Finans",
     icon: PiggyBank,
+    href: "/finansal-ozgurluk-hesaplayici",
+    comingSoon: false,
   },
   {
     name: "Şifre Oluşturucu",

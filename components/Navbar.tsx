@@ -17,10 +17,7 @@ export default function Navbar() {
 
     useEffect(() => {
         const stored = localStorage.getItem("theme");
-        const prefersDark = window.matchMedia(
-            "(prefers-color-scheme: dark)"
-        ).matches;
-        const dark = stored ? stored === "dark" : prefersDark;
+        const dark = stored ? stored === "dark" : true;
         // The initial client-only theme must be synchronized with localStorage.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsDark(dark);
