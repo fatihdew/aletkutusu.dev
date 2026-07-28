@@ -56,7 +56,7 @@ export default function Navbar() {
 
                 <div className="navbar-actions">
                     <a
-                    href="https://github.com"
+                    href="https://github.com/fatihdew/aletkutusu.dev.git"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-ghost navbar-github"

@@ -44,7 +44,7 @@ export default function Footer() {
                     <ul className="footer-list">
                         <li>
                             <a
-                            href="https://github.com"
+                            href="https://github.com/fatihdew/aletkutusu.dev.git"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="footer-link"
