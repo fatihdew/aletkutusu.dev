@@ -14,9 +14,23 @@ import {
     Wifi,
     X,
 } from "lucide-react";
+import {
+    buildQrSvg,
+    drawQr,
+    layoutLogo,
+    prepareLogo,
+    type LogoSize,
+    type PreparedLogo,
+} from "./qr-render";
 
 type QrType = "link" | "text" | "contact" | "wifi";
 type DownloadFormat = "png" | "svg";
+
+const logoSizes: { id: LogoSize; label: string }[] = [
+    { id: "small", label: "Küçük" },
+    { id: "medium", label: "Orta" },
+    { id: "large", label: "Büyük" },
+];
 
 const types = [
     { id: "link" as const, label: "Bağlantı", icon: LinkIcon },
@@ -49,7 +63,8 @@ export default function QrCodeGenerator() {
     const [error, setError] = useState("");
     const [darkColor, setDarkColor] = useState("#0f172a");
     const [lightColor, setLightColor] = useState("#ffffff");
-    const [logo, setLogo] = useState<string | null>(null);
+    const [logo, setLogo] = useState<PreparedLogo | null>(null);
+    const [logoSize, setLogoSize] = useState<LogoSize>("medium");
     const [downloadFormat, setDownloadFormat] = useState<DownloadFormat>("png");
 
     const value = useMemo(() => {
@@ -79,90 +94,73 @@ export default function QrCodeGenerator() {
         (type === "contact" && Boolean(contact.name.trim())) ||
         (type === "wifi" && Boolean(wifi.ssid.trim()));
 
+    // A logo hides some modules, so it needs the highest error correction level.
+    const qr = useMemo(() => {
+        if (!canGenerate) return null;
+        try {
+            return QRCode.create(value, { errorCorrectionLevel: logo ? "H" : "M" });
+        } catch {
+            return null;
+        }
+    }, [canGenerate, logo, value]);
+
+    const logoLayout = useMemo(
+        () => (qr && logo ? layoutLogo(qr, logo, logoSize) : null),
+        [logo, logoSize, qr]
+    );
+
+    const renderOptions = { dark: darkColor, light: lightColor, logo, layout: logoLayout };
+
     useEffect(() => {
-        if (!canvasRef.current || !canGenerate) return;
+        if (!canvasRef.current || !qr) return;
+        drawQr(canvasRef.current, qr, {
+            dark: darkColor,
+            light: lightColor,
+            logo,
+            layout: logoLayout,
+        });
+    }, [darkColor, lightColor, logo, logoLayout, qr]);
 
-        setError("");
-        QRCode.toCanvas(canvasRef.current, value, {
-            width: 300,
-            margin: 2,
-            errorCorrectionLevel: logo ? "H" : "M",
-            color: { dark: darkColor, light: lightColor },
-        })
-            .then(() => {
-                if (!logo || !canvasRef.current) return;
-                const image = new Image();
-                image.onload = () => {
-                    const canvas = canvasRef.current;
-                    if (!canvas) return;
-                    const context = canvas.getContext("2d");
-                    if (!context) return;
-
-                    const logoSize = 58;
-                    const padding = 7;
-                    const boxSize = logoSize + padding * 2;
-                    const x = (canvas.width - boxSize) / 2;
-                    const y = (canvas.height - boxSize) / 2;
-
-                    context.fillStyle = lightColor;
-                    context.beginPath();
-                    context.roundRect(x, y, boxSize, boxSize, 10);
-                    context.fill();
-                    context.save();
-                    context.beginPath();
-                    context.roundRect(x + padding, y + padding, logoSize, logoSize, 7);
-                    context.clip();
-                    context.drawImage(image, x + padding, y + padding, logoSize, logoSize);
-                    context.restore();
-                };
-                image.src = logo;
-            })
-            .catch(() => setError("QR kod oluşturulamadı. Lütfen bilgileri kontrol edin."));
-    }, [canGenerate, darkColor, lightColor, logo, value]);
+    const shownError =
+        error ||
+        (canGenerate && !qr
+            ? "QR kod oluşturulamadı. İçerik bir QR koda sığmayacak kadar uzun olabilir."
+            : "");
 
     function uploadLogo(event: React.ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0];
+        event.target.value = "";
         if (!file) return;
         if (file.size > 2 * 1024 * 1024) {
             setError("Logo dosyası 2 MB'dan küçük olmalıdır.");
-            event.target.value = "";
             return;
         }
 
         const reader = new FileReader();
         reader.onload = () => {
-            setLogo(String(reader.result));
-            setError("");
+            prepareLogo(String(reader.result))
+                .then((prepared) => {
+                    setLogo(prepared);
+                    setError("");
+                })
+                .catch((reason: unknown) =>
+                    setError(
+                        reason instanceof Error && reason.message === "empty"
+                            ? "Logoda görünen bir alan yok; görsel tamamen saydam."
+                            : "Logo açılamadı. PNG, JPG, WebP veya SVG bir dosya seçin."
+                    )
+                );
         };
         reader.readAsDataURL(file);
     }
 
     async function downloadQr() {
         const canvas = canvasRef.current;
-        if (!canvas || !canGenerate) return;
+        if (!canvas || !qr) return;
 
         if (downloadFormat === "svg") {
             try {
-                let svg = await QRCode.toString(value, {
-                    type: "svg",
-                    margin: 2,
-                    errorCorrectionLevel: logo ? "H" : "M",
-                    color: { dark: darkColor, light: lightColor },
-                });
-
-                if (logo) {
-                    const viewBox = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
-                    const size = Number(viewBox?.[1] ?? 41);
-                    const logoSize = size * 0.2;
-                    const padding = size * 0.025;
-                    const boxSize = logoSize + padding * 2;
-                    const position = (size - boxSize) / 2;
-                    const logoPosition = position + padding;
-                    const safeLogo = logo.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
-                    const overlay = `<rect x="${position}" y="${position}" width="${boxSize}" height="${boxSize}" rx="${padding}" fill="${lightColor}"/><image href="${safeLogo}" x="${logoPosition}" y="${logoPosition}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet"/>`;
-                    svg = svg.replace("</svg>", `${overlay}</svg>`);
-                }
-
+                const svg = buildQrSvg(qr, renderOptions);
                 const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
                 const url = URL.createObjectURL(blob);
                 const linkElement = document.createElement("a");
@@ -184,7 +182,7 @@ export default function QrCodeGenerator() {
 
     async function copyQr() {
         const canvas = canvasRef.current;
-        if (!canvas || !canGenerate || !navigator.clipboard?.write) return;
+        if (!canvas || !qr || !navigator.clipboard?.write) return;
         canvas.toBlob(async (blob) => {
             if (!blob) return;
             await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
@@ -358,26 +356,54 @@ export default function QrCodeGenerator() {
                         <div className="qr-logo-control">
                             <span>Merkez logosu</span>
                             {logo ? (
-                                <div className="qr-logo-selected">
-                                    <span
-                                        className="qr-logo-thumb"
-                                        style={{ backgroundImage: `url(${logo})` }}
-                                        aria-label="Yüklenen logo önizlemesi"
-                                    />
-                                    <span>Logo eklendi</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setLogo(null)}
-                                        aria-label="Logoyu kaldır"
-                                    >
-                                        <X size={16} />
-                                    </button>
-                                </div>
+                                <>
+                                    <div className="qr-logo-selected">
+                                        <span
+                                            className="qr-logo-thumb"
+                                            style={{ backgroundImage: `url(${logo.src})` }}
+                                            aria-label="Yüklenen logo önizlemesi"
+                                        />
+                                        <span>Logo eklendi</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setLogo(null);
+                                                setError("");
+                                            }}
+                                            aria-label="Logoyu kaldır"
+                                        >
+                                            <X size={16} />
+                                        </button>
+                                    </div>
+                                    <div className="qr-logo-size">
+                                        <span>Logo boyutu</span>
+                                        <div
+                                            className="qr-format-options is-three"
+                                            role="group"
+                                            aria-label="Logo boyutu"
+                                        >
+                                            {logoSizes.map(({ id, label }) => (
+                                                <button
+                                                    key={id}
+                                                    type="button"
+                                                    className={logoSize === id ? "is-active" : ""}
+                                                    aria-pressed={logoSize === id}
+                                                    onClick={() => setLogoSize(id)}
+                                                >
+                                                    {label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </>
                             ) : (
                                 <label className="qr-logo-upload">
                                     <Upload size={18} aria-hidden="true" />
                                     <span>Logo yükle</span>
-                                    <small>PNG, JPG veya SVG · en fazla 2 MB</small>
+                                    <small>
+                                        PNG, JPG veya SVG · en fazla 2 MB · saydam PNG en iyi
+                                        sonucu verir
+                                    </small>
                                     <input
                                         type="file"
                                         accept="image/png,image/jpeg,image/webp,image/svg+xml"
@@ -409,7 +435,11 @@ export default function QrCodeGenerator() {
                         </div>
                     )}
                 </div>
-                {error && <p className="qr-error" role="alert">{error}</p>}
+                {shownError && (
+                    <p className="qr-error" role="alert">
+                        {shownError}
+                    </p>
+                )}
                 <div className="qr-format" aria-label="İndirme formatı">
                     <span>Dosya formatı</span>
                     <div className="qr-format-options">
@@ -430,7 +460,7 @@ export default function QrCodeGenerator() {
                     <button
                         type="button"
                         className="btn btn-primary"
-                        disabled={!canGenerate}
+                        disabled={!qr}
                         onClick={downloadQr}
                     >
                         <Download size={18} />
@@ -439,7 +469,7 @@ export default function QrCodeGenerator() {
                     <button
                         type="button"
                         className="btn btn-secondary"
-                        disabled={!canGenerate}
+                        disabled={!qr}
                         onClick={copyQr}
                     >
                         {copied ? <Check size={18} /> : <Copy size={18} />}

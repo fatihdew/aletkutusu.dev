@@ -1880,6 +1880,20 @@ html.dark .fire-method-note {
     box-shadow: var(--shadow-sm);
 }
 
+.qr-format-options.is-three {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.qr-logo-size {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
 .qr-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
