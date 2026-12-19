@@ -23,6 +23,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.9,
         },
         {
+            url: `${siteUrl}/instagram-grid-bolucu`,
+            lastModified: new Date("2026-12-19"),
+            changeFrequency: "monthly",
+            priority: 0.9,
+        },
+        {
             url: `${siteUrl}/gizlilik`,
             lastModified: new Date("2026-12-19"),
             changeFrequency: "yearly",

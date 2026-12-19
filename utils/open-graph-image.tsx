@@ -5,7 +5,7 @@ export const openGraphImageSize = {
     height: 630,
 };
 
-type OpenGraphVisual = "tools" | "qr" | "chart";
+type OpenGraphVisual = "tools" | "qr" | "chart" | "grid";
 
 type OpenGraphImageOptions = {
     badge: string;
@@ -117,9 +117,97 @@ function ChartVisual() {
     );
 }
 
+/** A landscape cut into six 3:4 posts, with the first post to share marked. */
+function GridVisual() {
+    const ridgeHeights = [30, 44, 36];
+
+    return (
+        <div
+            style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 6,
+                width: 198,
+                height: 172,
+            }}
+        >
+            {Array.from({ length: 6 }, (_, index) => {
+                const topRow = index < 3;
+                return (
+                    <div
+                        key={index}
+                        style={{
+                            position: "relative",
+                            display: "flex",
+                            width: 62,
+                            height: 83,
+                            overflow: "hidden",
+                            borderRadius: 8,
+                            background: topRow
+                                ? "linear-gradient(180deg, #0f172a, #2563eb)"
+                                : "linear-gradient(180deg, #2563eb, #93c5fd)",
+                        }}
+                    >
+                        {index === 2 && (
+                            <div
+                                style={{
+                                    position: "absolute",
+                                    top: 30,
+                                    left: 14,
+                                    display: "flex",
+                                    width: 30,
+                                    height: 30,
+                                    borderRadius: 999,
+                                    background: "#dbeafe",
+                                }}
+                            />
+                        )}
+                        {!topRow && (
+                            <div
+                                style={{
+                                    position: "absolute",
+                                    right: 0,
+                                    bottom: 0,
+                                    left: 0,
+                                    display: "flex",
+                                    height: ridgeHeights[index - 3],
+                                    background: "#1e3a8a",
+                                }}
+                            />
+                        )}
+                        {index === 5 && (
+                            <div
+                                style={{
+                                    position: "absolute",
+                                    top: 6,
+                                    left: 6,
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    width: 24,
+                                    height: 24,
+                                    border: "2px solid #ffffff",
+                                    borderRadius: 999,
+                                    color: "#ffffff",
+                                    background: "#2563eb",
+                                    fontSize: 13,
+                                    fontWeight: 800,
+                                }}
+                            >
+                                1
+                            </div>
+                        )}
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
 function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "qr") return <QrVisual />;
     if (type === "chart") return <ChartVisual />;
+    if (type === "grid") return <GridVisual />;
     return <ToolsVisual />;
 }
 

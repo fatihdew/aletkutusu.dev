@@ -4,6 +4,7 @@ import {
   Search,
   QrCode,
   PiggyBank,
+  Grid3x3,
   KeyRound,
   Home as HomeIcon,
   Activity,
@@ -34,6 +35,15 @@ const tools: Tool[] = [
     category: "Finans",
     icon: PiggyBank,
     href: "/finansal-ozgurluk-hesaplayici",
+    comingSoon: false,
+  },
+  {
+    name: "Instagram Grid Bölücü",
+    description:
+        "Geniş görselinizi profilinizde tek parça görünen Instagram postlarına bölün.",
+    category: "Görsel",
+    icon: Grid3x3,
+    href: "/instagram-grid-bolucu",
     comingSoon: false,
   },
   {

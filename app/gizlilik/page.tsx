@@ -74,6 +74,12 @@ export default function PrivacyPage() {
                                     gelir, gider ve birikim gibi değerler yalnızca
                                     tarayıcınızda hesaplanır.
                                 </li>
+                                <li>
+                                    <strong>Instagram Grid Bölücü:</strong> Seçtiğiniz görsel
+                                    hiçbir sunucuya yüklenmez. Kesme, önizleme ve ZIP
+                                    oluşturma cihazınızda yapılır; parçalar doğrudan
+                                    cihazınıza indirilir.
+                                </li>
                             </ul>
                             <p>
                                 Bu bilgiler hiçbir yerde saklanmaz. Sayfayı kapattığınızda
