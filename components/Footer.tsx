@@ -6,7 +6,7 @@ const linkColumns = [
     { label: "Ana Sayfa", href: "/#home" },
     { label: "Araçlar", href: "/#tools" },
     { label: "Kategoriler", href: "/#categories" },
-    { label: "Gizlilik", href: "/#privacy" },
+    { label: "Gizlilik", href: "/gizlilik" },
 ];
 
 export default function Footer() {
@@ -31,9 +31,9 @@ export default function Footer() {
                     <ul className="footer-list">
                         {linkColumns.map((link) => (
                             <li key={link.label}>
-                                <a href={link.href} className="footer-link">
+                                <Link href={link.href} className="footer-link">
                                     {link.label}
-                                </a>
+                                </Link>
                             </li>
                         ))}
                     </ul>

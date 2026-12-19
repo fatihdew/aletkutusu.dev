@@ -45,9 +45,9 @@ export default function Navbar() {
 
                 <nav className="navbar-links" aria-label="Ana menü">
                     {navLinks.map((link) => (
-                        <a key={link.label} href={link.href} className="navbar-link">
+                        <Link key={link.label} href={link.href} className="navbar-link">
                             {link.label}
-                        </a>
+                        </Link>
                     ))}
                 </nav>
 
