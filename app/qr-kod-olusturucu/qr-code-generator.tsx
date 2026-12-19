@@ -17,9 +17,13 @@ import {
 import {
     buildQrSvg,
     drawQr,
+    eyePath,
     layoutLogo,
+    modulesPath,
     prepareLogo,
+    type EyeStyle,
     type LogoSize,
+    type ModuleStyle,
     type PreparedLogo,
 } from "./qr-render";
 
@@ -31,6 +35,33 @@ const logoSizes: { id: LogoSize; label: string }[] = [
     { id: "medium", label: "Orta" },
     { id: "large", label: "Büyük" },
 ];
+
+interface ShapeOption<T extends string> {
+    id: T;
+    label: string;
+    /** Preview icon path, drawn with the same code as the QR code itself. */
+    path: string;
+}
+
+// A small pattern that shows how each module style joins neighbours.
+const samplePattern = ["110", "101", "011"];
+const sampleIsDark = (row: number, col: number) => samplePattern[row]?.[col] === "1";
+
+const moduleStyles: ShapeOption<ModuleStyle>[] = (
+    [
+        ["square", "Kare"],
+        ["rounded", "Yuvarlak"],
+        ["dots", "Nokta"],
+    ] as const
+).map(([id, label]) => ({ id, label, path: modulesPath(sampleIsDark, 3, 3, id) }));
+
+const eyeStyles: ShapeOption<EyeStyle>[] = (
+    [
+        ["square", "Kare"],
+        ["rounded", "Yuvarlak"],
+        ["circle", "Daire"],
+    ] as const
+).map(([id, label]) => ({ id, label, path: eyePath(0, 0, id) }));
 
 const types = [
     { id: "link" as const, label: "Bağlantı", icon: LinkIcon },
@@ -65,6 +96,8 @@ export default function QrCodeGenerator() {
     const [lightColor, setLightColor] = useState("#ffffff");
     const [logo, setLogo] = useState<PreparedLogo | null>(null);
     const [logoSize, setLogoSize] = useState<LogoSize>("medium");
+    const [moduleStyle, setModuleStyle] = useState<ModuleStyle>("square");
+    const [eyeStyle, setEyeStyle] = useState<EyeStyle>("square");
     const [downloadFormat, setDownloadFormat] = useState<DownloadFormat>("png");
 
     const value = useMemo(() => {
@@ -109,17 +142,24 @@ export default function QrCodeGenerator() {
         [logo, logoSize, qr]
     );
 
-    const renderOptions = { dark: darkColor, light: lightColor, logo, layout: logoLayout };
+    const renderOptions = {
+        dark: darkColor,
+        light: lightColor,
+        style: { modules: moduleStyle, eyes: eyeStyle },
+        logo,
+        layout: logoLayout,
+    };
 
     useEffect(() => {
         if (!canvasRef.current || !qr) return;
         drawQr(canvasRef.current, qr, {
             dark: darkColor,
             light: lightColor,
+            style: { modules: moduleStyle, eyes: eyeStyle },
             logo,
             layout: logoLayout,
         });
-    }, [darkColor, lightColor, logo, logoLayout, qr]);
+    }, [darkColor, eyeStyle, lightColor, logo, logoLayout, moduleStyle, qr]);
 
     const shownError =
         error ||
@@ -353,6 +393,20 @@ export default function QrCodeGenerator() {
                                 <code>{lightColor.toUpperCase()}</code>
                             </span>
                         </label>
+                        <ShapePicker
+                            label="Desen şekli"
+                            options={moduleStyles}
+                            value={moduleStyle}
+                            onChange={setModuleStyle}
+                            viewBox="-0.15 -0.15 3.3 3.3"
+                        />
+                        <ShapePicker
+                            label="Köşe şekli"
+                            options={eyeStyles}
+                            value={eyeStyle}
+                            onChange={setEyeStyle}
+                            viewBox="-0.25 -0.25 7.5 7.5"
+                        />
                         <div className="qr-logo-control">
                             <span>Merkez logosu</span>
                             {logo ? (
@@ -477,6 +531,42 @@ export default function QrCodeGenerator() {
                     </button>
                 </div>
             </aside>
+        </div>
+    );
+}
+
+function ShapePicker<T extends string>({
+    label,
+    options,
+    value,
+    onChange,
+    viewBox,
+}: {
+    label: string;
+    options: ShapeOption<T>[];
+    value: T;
+    onChange: (value: T) => void;
+    viewBox: string;
+}) {
+    return (
+        <div className="qr-shape-control">
+            <span>{label}</span>
+            <div className="qr-shape-options" role="group" aria-label={label}>
+                {options.map((option) => (
+                    <button
+                        key={option.id}
+                        type="button"
+                        className={value === option.id ? "is-active" : ""}
+                        aria-pressed={value === option.id}
+                        onClick={() => onChange(option.id)}
+                    >
+                        <svg viewBox={viewBox} aria-hidden="true">
+                            <path fillRule="evenodd" d={option.path} />
+                        </svg>
+                        {option.label}
+                    </button>
+                ))}
+            </div>
         </div>
     );
 }
