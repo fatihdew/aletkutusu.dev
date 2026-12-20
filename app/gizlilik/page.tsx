@@ -71,6 +71,11 @@ export default function PrivacyPage() {
                                     güvenli rastgele sayı üreteciyle cihazınızda oluşturulur;
                                     hiçbir sunucuya gönderilmez ve kaydedilmez.
                                 </li>
+                                <li>
+                                    <strong>Vücut Kitle İndeksi Hesaplayıcı:</strong> Boy ve
+                                    kilo bilgileriniz yalnızca tarayıcınızda hesaplanır;
+                                    sunucuya gönderilmez ve saklanmaz.
+                                </li>
                             </ul>
                             <p>
                                 Bu bilgiler hiçbir yerde saklanmaz. Sayfayı kapattığınızda

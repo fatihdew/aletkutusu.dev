@@ -51,6 +51,8 @@ export const tools: Tool[] = [
     description: "Boy ve kilo bilgilerinizi kullanarak vücut kitle indeksinizi öğrenin.",
     category: "Sağlık",
     icon: Activity,
+    href: "/vucut-kitle-indeksi-hesaplayici",
+    comingSoon: false,
   },
   {
     name: "Birim Dönüştürücü",

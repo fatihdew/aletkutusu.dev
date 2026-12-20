@@ -5,7 +5,7 @@ export const openGraphImageSize = {
     height: 630,
 };
 
-type OpenGraphVisual = "tools" | "qr" | "chart" | "grid" | "password";
+type OpenGraphVisual = "tools" | "qr" | "chart" | "grid" | "password" | "bmi";
 
 type OpenGraphImageOptions = {
     badge: string;
@@ -263,11 +263,105 @@ function PasswordVisual() {
     );
 }
 
+/** A BMI value over the colour-coded category scale, with its marker. */
+function BmiVisual() {
+    const segments = [
+        { color: "#0ea5e9", width: 23 },
+        { color: "#22c55e", width: 43 },
+        { color: "#f59e0b", width: 33 },
+        { color: "#f97316", width: 33 },
+        { color: "#ef4444", width: 33 },
+        { color: "#b91c1c", width: 33 },
+    ];
+
+    return (
+        <div
+            style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                width: 224,
+            }}
+        >
+            <div
+                style={{
+                    display: "flex",
+                    color: "#15803d",
+                    fontSize: 64,
+                    fontWeight: 800,
+                    letterSpacing: -3,
+                    lineHeight: 1,
+                }}
+            >
+                22,9
+            </div>
+            <div
+                style={{
+                    display: "flex",
+                    marginTop: 10,
+                    padding: "5px 14px",
+                    borderRadius: 999,
+                    color: "#15803d",
+                    background: "rgba(34,197,94,0.15)",
+                    fontSize: 17,
+                    fontWeight: 700,
+                }}
+            >
+                Normal kilolu
+            </div>
+            <div
+                style={{
+                    position: "relative",
+                    display: "flex",
+                    width: 198,
+                    marginTop: 24,
+                }}
+            >
+                <div
+                    style={{
+                        display: "flex",
+                        width: 198,
+                        height: 12,
+                        overflow: "hidden",
+                        borderRadius: 999,
+                    }}
+                >
+                    {segments.map((segment) => (
+                        <div
+                            key={segment.color}
+                            style={{
+                                display: "flex",
+                                width: segment.width,
+                                height: 12,
+                                background: segment.color,
+                            }}
+                        />
+                    ))}
+                </div>
+                <div
+                    style={{
+                        position: "absolute",
+                        top: -5,
+                        left: 52,
+                        display: "flex",
+                        width: 8,
+                        height: 22,
+                        border: "2px solid #ffffff",
+                        borderRadius: 999,
+                        background: "#0f172a",
+                    }}
+                />
+            </div>
+        </div>
+    );
+}
+
 function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "qr") return <QrVisual />;
     if (type === "chart") return <ChartVisual />;
     if (type === "grid") return <GridVisual />;
     if (type === "password") return <PasswordVisual />;
+    if (type === "bmi") return <BmiVisual />;
     return <ToolsVisual />;
 }
 
