@@ -6,6 +6,7 @@ import {
   Activity,
   Ruler,
   FileCode,
+  FileOutput,
 } from "lucide-react";
 import type { Tool } from "@/components/ToolCard";
 
@@ -69,5 +70,15 @@ export const tools: Tool[] = [
     icon: FileCode,
     href: "/markdown-onizleme",
     comingSoon: false,
+  },
+  {
+    name: "PDF Dönüştürücü",
+    description:
+        "Word, PowerPoint, Excel ve görselleri dosyalarınızı yüklemeden PDF'e dönüştürün.",
+    category: "Dönüştürücü",
+    icon: FileOutput,
+    href: "/pdf-donusturucu",
+    comingSoon: false,
+    fullPageLoad: true,
   },
 ];

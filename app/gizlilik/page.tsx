@@ -86,6 +86,13 @@ export default function PrivacyPage() {
                                     gönderilmez. Kaldığınız yerden devam edebilmeniz için
                                     taslağınız yalnızca tarayıcınızda saklanır.
                                 </li>
+                                <li>
+                                    <strong>PDF Dönüştürücü:</strong> Belgeleriniz ve
+                                    görselleriniz tarayıcınızda PDF&apos;e dönüştürülür;
+                                    hiçbir sunucuya yüklenmez. Ofis belgeleri için kullanılan
+                                    dönüştürme motoru internetten indirilir (aşağıya bakın),
+                                    ancak dosyalarınız bu indirme sırasında da gönderilmez.
+                                </li>
                             </ul>
                             <p>
                                 Markdown Önizleme taslağı dışında bu bilgiler hiçbir yerde
@@ -103,6 +110,12 @@ export default function PrivacyPage() {
                                 düğmesiyle, hepsini ise tarayıcı verilerinizi temizleyerek
                                 istediğiniz zaman silebilirsiniz.
                             </p>
+                            <p>
+                                PDF Dönüştürücü ayrıca, sayfanın dönüştürme motoru için doğru
+                                yüklendiğini anlamak amacıyla oturum depolamasına
+                                (<code>sessionStorage</code>) teknik bir işaret yazar. Bu işaret
+                                kişisel bilgi içermez ve sekmeyi kapattığınızda silinir.
+                            </p>
                         </section>
 
                         <section>
@@ -111,6 +124,20 @@ export default function PrivacyPage() {
                                 Site çerez kullanmaz. Analitik, reklam veya izleme hizmeti
                                 yoktur. Yazı tipleri de sitenin kendi sunucusundan yüklenir;
                                 üçüncü taraf bir yazı tipi hizmetine istek gönderilmez.
+                            </p>
+                        </section>
+
+                        <section>
+                            <h2>Üçüncü taraf kaynaklar</h2>
+                            <p>
+                                PDF Dönüştürücü&apos;de bir Word, PowerPoint veya Excel belgesi
+                                dönüştürdüğünüzde, LibreOffice&apos;in tarayıcıda çalışan sürümü
+                                olan dönüştürme motoru allotropia&apos;nın ZetaOffice içerik
+                                dağıtım ağından (<code>cdn.zetaoffice.net</code>) indirilir. Bu
+                                istekte belgeleriniz gönderilmez; yalnızca her web isteğinde
+                                olduğu gibi IP adresiniz ve tarayıcı bilgileriniz bu sunucuya
+                                ulaşır. Görsel dönüştürme ve sitenin diğer araçları üçüncü taraf
+                                bir kaynak kullanmaz.
                             </p>
                         </section>
 

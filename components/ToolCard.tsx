@@ -9,6 +9,8 @@ export interface Tool {
     icon: LucideIcon;
     href?: string;
     comingSoon?: boolean;
+    /** Open with a full page load, for pages whose response headers matter (PDF converter). */
+    fullPageLoad?: boolean;
 }
 
 export default function ToolCard({
@@ -18,6 +20,7 @@ export default function ToolCard({
                                      icon: Icon,
                                      href,
                                      comingSoon = true,
+                                     fullPageLoad = false,
                                  }: Tool) {
     const content = (
         <>
@@ -39,6 +42,14 @@ export default function ToolCard({
             </div>
         </>
     );
+
+    if (href && fullPageLoad) {
+        return (
+            <a href={href} className="tool-card" aria-label={`${name} aracını aç`}>
+                {content}
+            </a>
+        );
+    }
 
     if (href) {
         return (

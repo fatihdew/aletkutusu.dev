@@ -5,7 +5,7 @@ export const siteUrl = "https://aletkutusu.dev";
 export const siteName = "aletkutusu.dev";
 export const siteTitle = "aletkutusu.dev — Ücretsiz Çevrimiçi Araçlar";
 export const siteDescription =
-    "QR kod ve şifre oluşturucu, finansal özgürlük hesaplayıcısı ve Instagram grid bölücü gibi ücretsiz çevrimiçi araçlar. Üyelik yok, verileriniz cihazınızda kalır.";
+    "PDF dönüştürücü, QR kod ve şifre oluşturucu, finansal özgürlük hesaplayıcısı gibi ücretsiz çevrimiçi araçlar. Üyelik yok, verileriniz cihazınızda kalır.";
 export const contactEmail = "iletisim@aletkutusu.dev";
 
 type PageMetadataOptions = {

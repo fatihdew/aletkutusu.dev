@@ -13,7 +13,8 @@ type OpenGraphVisual =
     | "password"
     | "bmi"
     | "units"
-    | "markdown";
+    | "markdown"
+    | "pdf";
 
 type OpenGraphImageOptions = {
     badge: string;
@@ -507,6 +508,82 @@ function MarkdownVisual() {
     );
 }
 
+/** Office file badges flowing into a PDF document. */
+function PdfVisual() {
+    const kaynak = (etiket: string, renk: string) => (
+        <div
+            style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 76,
+                height: 40,
+                borderRadius: 10,
+                color: "#ffffff",
+                background: renk,
+                fontSize: 17,
+                fontWeight: 800,
+                letterSpacing: 0.5,
+            }}
+        >
+            {etiket}
+        </div>
+    );
+
+    return (
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {kaynak("DOCX", "#2563eb")}
+                {kaynak("PPTX", "#ea580c")}
+                {kaynak("XLSX", "#16a34a")}
+            </div>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+            <div
+                style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    width: 118,
+                    height: 150,
+                    padding: "16px 14px",
+                    borderRadius: 14,
+                    border: "1px solid #e2e8f0",
+                    background: "#ffffff",
+                }}
+            >
+                <div
+                    style={{
+                        display: "flex",
+                        alignSelf: "flex-start",
+                        padding: "4px 10px",
+                        borderRadius: 8,
+                        color: "#ffffff",
+                        background: "#dc2626",
+                        fontSize: 18,
+                        fontWeight: 800,
+                    }}
+                >
+                    PDF
+                </div>
+                {[90, 76, 84, 60].map((genislik) => (
+                    <div
+                        key={genislik}
+                        style={{
+                            display: "flex",
+                            width: genislik,
+                            height: 7,
+                            marginTop: 12,
+                            borderRadius: 999,
+                            background: "#e2e8f0",
+                        }}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}
+
 function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "qr") return <QrVisual />;
     if (type === "chart") return <ChartVisual />;
@@ -515,6 +592,7 @@ function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "bmi") return <BmiVisual />;
     if (type === "units") return <UnitsVisual />;
     if (type === "markdown") return <MarkdownVisual />;
+    if (type === "pdf") return <PdfVisual />;
     return <ToolsVisual />;
 }
 
