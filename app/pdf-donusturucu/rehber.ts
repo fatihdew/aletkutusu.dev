@@ -37,6 +37,10 @@ export const rehber: ToolGuideContent = {
             answer: "Slayt düzeni, renkler, şekiller, tablolar ve grafikler büyük ölçüde korunur. Sunumda bilgisayarınıza özel bir yazı tipi kullanıldıysa benzer bir yazı tipiyle değiştirilebilir; bu da metin satırlarında küçük kaymalara yol açabilir. Animasyonlar ve videolar PDF'e aktarılmaz.",
         },
         {
+            question: "Büyük dosyaları dönüştürebilir miyim?",
+            answer: "Evet. Dönüştürme motoru tarayıcıda sınırlı bir bellekle çalıştığı için, çok sayıda yüksek çözünürlüklü fotoğraf içeren belgelerde bu fotoğraflar dönüştürmeden önce küçültülür. Görseller ekranda ve baskıda net kalacak bir çözünürlükte tutulur, sayfa düzeni değişmez ve küçültme yapıldığında dosyanın yanında belirtilir. Bir dosya yine de belleğe sığmazsa bunu açıklayan bir uyarı görürsünüz.",
+        },
+        {
             question: "Parola korumalı belgeleri dönüştürebilir miyim?",
             answer: "Hayır. Parola korumalı veya bozuk belgeler açılamaz; bu durumda dosyanın yanında bir hata mesajı görürsünüz. Belgenin parolasını kaldırıp yeniden deneyebilirsiniz.",
         },

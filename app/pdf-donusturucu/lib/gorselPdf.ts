@@ -21,7 +21,7 @@ const PIKSEL_PUAN = 72 / 96;
  * EXIF orientation of a JPEG (1 = upright). pdf-lib embeds JPEG bytes as they
  * are, so a rotated phone photo has to be redrawn upright first.
  */
-function jpegYonu(veri: Uint8Array): number {
+export function jpegYonu(veri: Uint8Array): number {
     const g = new DataView(veri.buffer, veri.byteOffset, veri.byteLength);
     let i = 2;
     while (i + 4 < g.byteLength) {
@@ -48,11 +48,11 @@ function jpegYonu(veri: Uint8Array): number {
     return 1;
 }
 
-function jpegMi(v: Uint8Array) {
+export function jpegMi(v: Uint8Array) {
     return v[0] === 0xff && v[1] === 0xd8 && v[2] === 0xff;
 }
 
-function pngMi(v: Uint8Array) {
+export function pngMi(v: Uint8Array) {
     return v[0] === 0x89 && v[1] === 0x50 && v[2] === 0x4e && v[3] === 0x47;
 }
 

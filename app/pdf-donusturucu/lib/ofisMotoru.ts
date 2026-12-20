@@ -7,6 +7,8 @@
  * threads); next.config.ts sends the headers for /pdf-donusturucu.
  */
 
+import { belgeyiHafiflet } from "./belgeyiHafiflet";
+
 /** Where soffice.js/.wasm/.data are served from. Override to self-host. */
 const MOTOR_ADRESI = (
     process.env.NEXT_PUBLIC_ZETAOFFICE_URL || "https://cdn.zetaoffice.net/zetaoffice_latest/"
@@ -60,7 +62,7 @@ const xmlKacir = (metin: string) =>
  * The mappings above as a configuration layer for LibreOffice's font replacement
  * table (Tools › Options › Fonts), which applies to PDF export as well.
  */
-function yaziTipiAyarlari(): string {
+function motorAyarlari(): string {
     const ciftler = YAZI_TIPI_ESLEMELERI.map(
         ([aranan, yerine], i) =>
             `<node oor:name="aletkutusu-${i}" oor:op="replace">` +
@@ -87,7 +89,13 @@ export type MotorDurumu =
     | { asama: "indiriliyor"; oran: number | null }
     | { asama: "baslatiliyor" }
     | { asama: "hazir" }
-    | { asama: "hata"; mesaj: string };
+    | { asama: "hata"; mesaj: string; coktu?: boolean };
+
+export interface DonusturmeSonucu {
+    pdf: Uint8Array;
+    /** Pictures scaled down so the document fits in the engine's memory. */
+    kucultulenGorsel: number;
+}
 
 interface EmscriptenFS {
     writeFile(yol: string, veri: Uint8Array | string): void;
@@ -122,9 +130,38 @@ let durum: MotorDurumu = { asama: "bosta" };
 const dinleyiciler = new Set<(d: MotorDurumu) => void>();
 let motorSozu: Promise<OfisMotoru> | null = null;
 
+/** Set once the engine has aborted; it cannot be restarted without reloading the page. */
+let cokmeNedeni: string | null = null;
+const cokmeDinleyicileri = new Set<(neden: string) => void>();
+
+const BELLEK_DOLDU =
+    "Dosya, tarayıcıdaki dönüştürme motorunun belleğine sığmadı. Dosyayı küçültüp (örneğin görselleri sıkıştırıp) tekrar deneyin.";
+const MOTOR_DURDU = "Dönüştürme motoru durdu. Sayfayı yenileyip tekrar deneyin.";
+
 function durumuBildir(yeni: MotorDurumu) {
     durum = yeni;
     for (const dinleyici of dinleyiciler) dinleyici(yeni);
+}
+
+/**
+ * The engine reports an abort (most often running out of its fixed memory)
+ * only through its log; the conversion waiting for it would never answer.
+ */
+function motorCoktu(kayit: string) {
+    if (cokmeNedeni) return;
+    cokmeNedeni = /OOM|enlarge memory/i.test(kayit) ? BELLEK_DOLDU : MOTOR_DURDU;
+    console.debug("[LibreOffice] motor durdu:", kayit);
+    durumuBildir({
+        asama: "hata",
+        mesaj: "Dönüştürme motoru durdu. Diğer dosyaları dönüştürmek için sayfayı yenileyin.",
+        coktu: true,
+    });
+    for (const dinleyici of cokmeDinleyicileri) dinleyici(cokmeNedeni);
+}
+
+function motorKaydi(metin: string) {
+    console.debug("[LibreOffice]", metin);
+    if (metin.startsWith("Aborted(")) motorCoktu(metin);
 }
 
 export function motorDurumu(): MotorDurumu {
@@ -139,20 +176,26 @@ export function motorDurumunuIzle(dinleyici: (d: MotorDurumu) => void): () => vo
 class OfisMotoru {
     private sira = 0;
     private kuyruk: Promise<unknown> = Promise.resolve();
-    private bekleyenler = new Map<string, (cevap: IsParcacigiCevabi) => void>();
+    private bekleyenler = new Map<
+        string,
+        { coz: (cevap: IsParcacigiCevabi) => void; reddet: (hata: Error) => void }
+    >();
 
     constructor(private zhm: ZetaHelperMain) {
         zhm.thrPort.onmessage = (event: MessageEvent<IsParcacigiCevabi>) => {
             const cevap = event.data;
-            if (cevap.cmd !== "start") this.bekleyenler.get(cevap.id)?.(cevap);
+            if (cevap.cmd !== "start") this.bekleyenler.get(cevap.id)?.coz(cevap);
         };
+        cokmeDinleyicileri.add((neden) => {
+            for (const { reddet } of this.bekleyenler.values()) reddet(new Error(neden));
+        });
     }
 
     /**
      * Converts one file. Calls are queued because the engine handles one
      * document at a time; `basladi` runs when this file's turn comes.
      */
-    donustur(dosya: File, basladi?: () => void): Promise<Uint8Array> {
+    donustur(dosya: File, basladi?: () => void): Promise<DonusturmeSonucu> {
         const sonuc = this.kuyruk.then(() => {
             basladi?.();
             return this.tekDonustur(dosya);
@@ -161,7 +204,10 @@ class OfisMotoru {
         return sonuc;
     }
 
-    private async tekDonustur(dosya: File): Promise<Uint8Array> {
+    private async tekDonustur(asil: File): Promise<DonusturmeSonucu> {
+        if (cokmeNedeni) throw new Error(MOTOR_DURDU);
+        const { dosya, kucultulen } = await belgeyiHafiflet(asil);
+
         const fs = this.zhm.FS;
         const id = String(++this.sira);
         const nokta = dosya.name.lastIndexOf(".");
@@ -176,9 +222,15 @@ class OfisMotoru {
                     () => reddet(new Error("Dönüştürme çok uzun sürdü ve durduruldu.")),
                     DONUSTURME_SURESI_SINIRI,
                 );
-                this.bekleyenler.set(id, (c) => {
-                    window.clearTimeout(zamanlayici);
-                    coz(c);
+                this.bekleyenler.set(id, {
+                    coz: (c) => {
+                        window.clearTimeout(zamanlayici);
+                        coz(c);
+                    },
+                    reddet: (hata) => {
+                        window.clearTimeout(zamanlayici);
+                        reddet(hata);
+                    },
                 });
                 this.zhm.thrPort.postMessage({ cmd: "convert", id, from: girdi, to: cikti });
             });
@@ -189,7 +241,7 @@ class OfisMotoru {
                 );
             }
             // Copy out of the engine's memory into an ordinary buffer.
-            return new Uint8Array(fs.readFile(cikti));
+            return { pdf: new Uint8Array(fs.readFile(cikti)), kucultulenGorsel: kucultulen };
         } finally {
             this.bekleyenler.delete(id);
             for (const yol of [girdi, cikti]) {
@@ -241,15 +293,16 @@ async function baslat(): Promise<OfisMotoru> {
         }
     };
     // The engine logs Qt and LibreOffice internals; keep them out of the error console.
-    zhm.Module.print = (metin) => console.debug("[LibreOffice]", metin);
-    zhm.Module.printErr = (metin) => console.debug("[LibreOffice]", metin);
+    // An abort also arrives here, which is how a crash is noticed.
+    zhm.Module.print = motorKaydi;
+    zhm.Module.printErr = motorKaydi;
     // Runs after soffice.js has set up its file system and before LibreOffice
-    // starts, so the font replacement table is read with the rest of the configuration.
+    // starts, so our settings are read with the rest of the configuration.
     zhm.Module.preRun = [
         () => {
             const fs = (window as unknown as { FS: EmscriptenFS }).FS;
             fs.mkdirTree(KAYIT_DIZINI);
-            fs.writeFile(`${KAYIT_DIZINI}/aletkutusu-yazi-tipleri.xcd`, yaziTipiAyarlari());
+            fs.writeFile(`${KAYIT_DIZINI}/aletkutusu-ayarlar.xcd`, motorAyarlari());
         },
     ];
 
@@ -258,6 +311,10 @@ async function baslat(): Promise<OfisMotoru> {
             () => reddet(new Error("Dönüştürme motoru zamanında yüklenemedi.")),
             YUKLEME_SURESI_SINIRI,
         );
+        cokmeDinleyicileri.add(() => {
+            window.clearTimeout(zamanlayici);
+            reddet(new Error(MOTOR_DURDU));
+        });
         zhm.start(() => {
             zhm.thrPort.onmessage = (event: MessageEvent<IsParcacigiCevabi>) => {
                 if (event.data.cmd !== "start") return;
@@ -285,8 +342,10 @@ export function ofisMotorunuYukle(): Promise<OfisMotoru> {
             return motor;
         },
         (hata: unknown) => {
-            const mesaj = hata instanceof Error ? hata.message : String(hata);
-            durumuBildir({ asama: "hata", mesaj });
+            // A crash has already reported its own state.
+            if (!cokmeNedeni) {
+                durumuBildir({ asama: "hata", mesaj: hata instanceof Error ? hata.message : String(hata) });
+            }
             throw hata;
         },
     );

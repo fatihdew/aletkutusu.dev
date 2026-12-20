@@ -50,6 +50,8 @@ interface BelgeOgesi {
     pdf?: Blob;
     sayfa?: number | null;
     hata?: string;
+    /** Pictures scaled down so the document fit in the engine's memory. */
+    kucultulenGorsel?: number;
 }
 
 interface GorselOgesi {
@@ -166,14 +168,15 @@ export default function PdfDonusturucu() {
     async function belgeyiDonustur(oge: BelgeOgesi) {
         try {
             const ofis = await ofisMotorunuYukle();
-            const veri = await ofis.donustur(oge.dosya, () =>
+            const { pdf, kucultulenGorsel } = await ofis.donustur(oge.dosya, () =>
                 belgeyiGuncelle(oge.id, { durum: "donusturuluyor" }),
             );
-            const sayfa = await sayfaSayisi(veri);
+            const sayfa = await sayfaSayisi(pdf);
             belgeyiGuncelle(oge.id, {
                 durum: "hazir",
-                pdf: new Blob([veri as BlobPart], { type: PDF_TURU }),
+                pdf: new Blob([pdf as BlobPart], { type: PDF_TURU }),
                 sayfa,
+                kucultulenGorsel,
             });
         } catch (hata) {
             belgeyiGuncelle(oge.id, { durum: "hata", hata: hataMetni(hata) });
@@ -600,7 +603,11 @@ function MotorRozeti({ durum }: { durum: MotorDurumu }) {
         );
     }
     if (durum.asama === "hata") {
-        return <span className="pdf-engine is-error">Motor yüklenemedi</span>;
+        return (
+            <span className="pdf-engine is-error">
+                {durum.coktu ? "Motor durdu" : "Motor yüklenemedi"}
+            </span>
+        );
     }
     if (durum.asama === "bosta") return null;
     return (
@@ -653,7 +660,13 @@ function BelgeSatiri({
         durum = (
             <>
                 <CircleCheck size={14} aria-hidden="true" />
-                {[sayfaMetni(belge.sayfa), boyutYaz(belge.pdf.size)].filter(Boolean).join(" · ")}
+                {[
+                    sayfaMetni(belge.sayfa),
+                    boyutYaz(belge.pdf.size),
+                    belge.kucultulenGorsel ? `${belge.kucultulenGorsel} büyük görsel küçültüldü` : "",
+                ]
+                    .filter(Boolean)
+                    .join(" · ")}
             </>
         );
     } else if (belge.durum === "hata") {
