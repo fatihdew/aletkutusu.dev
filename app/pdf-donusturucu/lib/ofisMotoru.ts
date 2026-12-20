@@ -15,6 +15,73 @@ const MOTOR_ADRESI = (
 const DONUSTURME_SURESI_SINIRI = 5 * 60_000;
 const YUKLEME_SURESI_SINIRI = 10 * 60_000;
 
+/**
+ * Office fonts the engine does not ship, each mapped to the bundled font that
+ * is closest in width and visual size (measured against the originals). Left
+ * alone, LibreOffice falls back to Noto Sans, which is about 10% larger and
+ * wider than Aptos, the default font of current Office: slide titles grow,
+ * wrap onto more lines and push the rest of the slide out of place.
+ */
+const YAZI_TIPI_ESLEMELERI: [aranan: string, yerine: string][] = [
+    ["Aptos", "Carlito"],
+    ["Aptos Display", "Carlito"],
+    ["Aptos Light", "Carlito"],
+    ["Aptos SemiBold", "Carlito"],
+    ["Aptos ExtraBold", "Carlito"],
+    ["Aptos Black", "Carlito"],
+    ["Aptos Narrow", "Liberation Sans Narrow"],
+    ["Aptos Mono", "Liberation Mono"],
+    ["Segoe UI", "Liberation Sans"],
+    ["Segoe UI Semibold", "Liberation Sans"],
+    ["Segoe UI Light", "Carlito"],
+    ["Segoe UI Semilight", "Carlito"],
+    ["Verdana", "DejaVu Sans"],
+    ["Tahoma", "DejaVu Sans Condensed"],
+    ["Trebuchet MS", "Liberation Sans"],
+    ["Franklin Gothic Book", "Liberation Sans"],
+    ["Franklin Gothic Medium", "Liberation Sans"],
+    ["Bahnschrift", "Liberation Sans"],
+    ["Gill Sans MT", "Carlito"],
+    ["Candara", "Linux Biolinum G"],
+    ["Corbel", "Linux Biolinum G"],
+    ["Georgia", "Caladea"],
+    ["Constantia", "Caladea"],
+    ["Book Antiqua", "Caladea"],
+    ["Palatino Linotype", "Caladea"],
+    ["Garamond", "Linux Libertine G"],
+];
+
+const KAYIT_DIZINI = "/instdir/share/registry";
+
+const xmlKacir = (metin: string) =>
+    metin.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+/**
+ * The mappings above as a configuration layer for LibreOffice's font replacement
+ * table (Tools › Options › Fonts), which applies to PDF export as well.
+ */
+function yaziTipiAyarlari(): string {
+    const ciftler = YAZI_TIPI_ESLEMELERI.map(
+        ([aranan, yerine], i) =>
+            `<node oor:name="aletkutusu-${i}" oor:op="replace">` +
+            `<prop oor:name="ReplaceFont"><value>${xmlKacir(aranan)}</value></prop>` +
+            `<prop oor:name="SubstituteFont"><value>${xmlKacir(yerine)}</value></prop>` +
+            `<prop oor:name="Always"><value>true</value></prop>` +
+            `<prop oor:name="OnScreenOnly"><value>false</value></prop>` +
+            `</node>`,
+    ).join("");
+    return (
+        `<?xml version="1.0"?>` +
+        `<oor:data xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:oor="http://openoffice.org/2001/registry">` +
+        `<dependency file="main"/>` +
+        `<oor:component-data oor:name="Common" oor:package="org.openoffice.Office">` +
+        `<node oor:name="Font"><node oor:name="Substitution">` +
+        `<prop oor:name="Replacement"><value>true</value></prop>` +
+        `<node oor:name="FontPairs">${ciftler}</node>` +
+        `</node></node></oor:component-data></oor:data>`
+    );
+}
+
 export type MotorDurumu =
     | { asama: "bosta" }
     | { asama: "indiriliyor"; oran: number | null }
@@ -23,9 +90,10 @@ export type MotorDurumu =
     | { asama: "hata"; mesaj: string };
 
 interface EmscriptenFS {
-    writeFile(yol: string, veri: Uint8Array): void;
+    writeFile(yol: string, veri: Uint8Array | string): void;
     readFile(yol: string): Uint8Array;
     unlink(yol: string): void;
+    mkdirTree(yol: string): void;
 }
 
 interface ZetaHelperMain {
@@ -33,6 +101,7 @@ interface ZetaHelperMain {
         setStatus?: (metin: string) => void;
         print?: (metin: string) => void;
         printErr?: (metin: string) => void;
+        preRun?: (() => void)[];
     };
     FS: EmscriptenFS;
     thrPort: MessagePort;
@@ -174,6 +243,15 @@ async function baslat(): Promise<OfisMotoru> {
     // The engine logs Qt and LibreOffice internals; keep them out of the error console.
     zhm.Module.print = (metin) => console.debug("[LibreOffice]", metin);
     zhm.Module.printErr = (metin) => console.debug("[LibreOffice]", metin);
+    // Runs after soffice.js has set up its file system and before LibreOffice
+    // starts, so the font replacement table is read with the rest of the configuration.
+    zhm.Module.preRun = [
+        () => {
+            const fs = (window as unknown as { FS: EmscriptenFS }).FS;
+            fs.mkdirTree(KAYIT_DIZINI);
+            fs.writeFile(`${KAYIT_DIZINI}/aletkutusu-yazi-tipleri.xcd`, yaziTipiAyarlari());
+        },
+    ];
 
     return new Promise<OfisMotoru>((coz, reddet) => {
         const zamanlayici = window.setTimeout(
