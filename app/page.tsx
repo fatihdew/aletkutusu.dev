@@ -6,13 +6,9 @@ import {
   PiggyBank,
   Grid3x3,
   KeyRound,
-  Home as HomeIcon,
   Activity,
-  Calendar,
   Ruler,
-  Calculator,
   FileCode,
-  Binary,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -54,23 +50,10 @@ const tools: Tool[] = [
     icon: KeyRound,
   },
   {
-    name: "Konut Kredisi Hesaplayıcı",
-    description: "Konut kredinizin aylık taksitini ve toplam faizini hesaplayın.",
-    category: "Finans",
-    icon: HomeIcon,
-  },
-  {
     name: "Vücut Kitle İndeksi Hesaplayıcı",
     description: "Boy ve kilo bilgilerinizi kullanarak vücut kitle indeksinizi öğrenin.",
     category: "Sağlık",
     icon: Activity,
-  },
-  {
-    name: "Yaş Hesaplayıcı",
-    description:
-        "Doğum tarihinizden yıl, ay ve gün olarak tam yaşınızı hesaplayın.",
-    category: "Araçlar",
-    icon: Calendar,
   },
   {
     name: "Birim Dönüştürücü",
@@ -79,22 +62,10 @@ const tools: Tool[] = [
     icon: Ruler,
   },
   {
-    name: "Kredi Hesaplayıcı",
-    description: "Her tür kredi için taksit ve faiz tutarlarını hesaplayın.",
-    category: "Finans",
-    icon: Calculator,
-  },
-  {
     name: "Markdown Önizleme",
     description: "Markdown yazın ve biçimlendirilmiş çıktıyı anında önizleyin.",
     category: "Geliştirici",
     icon: FileCode,
-  },
-  {
-    name: "Base64 Kodlayıcı",
-    description: "Metin veya dosyaları Base64 biçimine kodlayın ve çözün.",
-    category: "Geliştirici",
-    icon: Binary,
   },
 ];
 
