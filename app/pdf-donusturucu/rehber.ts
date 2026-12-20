@@ -38,7 +38,7 @@ export const rehber: ToolGuideContent = {
         },
         {
             question: "Büyük dosyaları dönüştürebilir miyim?",
-            answer: "Evet. Dönüştürme motoru tarayıcıda sınırlı bir bellekle çalıştığı için, çok sayıda yüksek çözünürlüklü fotoğraf içeren belgelerde bu fotoğraflar dönüştürmeden önce küçültülür. Görseller ekranda ve baskıda net kalacak bir çözünürlükte tutulur, sayfa düzeni değişmez ve küçültme yapıldığında dosyanın yanında belirtilir. Bir dosya yine de belleğe sığmazsa bunu açıklayan bir uyarı görürsünüz.",
+            answer: "Evet. Dönüştürme motoru tarayıcıda sınırlı bir bellekle çalıştığı için, çok sayıda yüksek çözünürlüklü fotoğraf içeren belgelerde bu fotoğraflar dönüştürmeden önce küçültülür. Görseller ekranda ve baskıda net kalacak bir çözünürlükte tutulur, sayfa düzeni değişmez ve küçültme yapıldığında dosyanın yanında belirtilir. Hareketli GIF'ler PDF'te zaten durağan göründüğü için yalnızca ilk kareleri kullanılır. Bir dosya yine de belleğe sığmazsa bunu açıklayan bir uyarı görürsünüz.",
         },
         {
             question: "Parola korumalı belgeleri dönüştürebilir miyim?",
