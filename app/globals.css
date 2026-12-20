@@ -2952,3 +2952,448 @@ html.dark .ig-dialog::backdrop {
         padding: 12px;
     }
 }
+
+/* -------------------------------------------------- */
+/* Şifre Oluşturucu                                     */
+/* -------------------------------------------------- */
+
+.pw-page {
+    position: relative;
+    min-height: calc(100vh - 68px);
+    padding: 72px 24px 110px;
+    overflow: hidden;
+}
+
+.pw-page-glow {
+    position: absolute;
+    inset: -180px 0 auto;
+    height: 520px;
+    background: radial-gradient(circle at 50% 20%, rgba(37, 99, 235, 0.14), transparent 62%);
+    pointer-events: none;
+}
+
+.pw-shell {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+.pw-heading {
+    max-width: 650px;
+    margin: 0 auto 40px;
+    text-align: center;
+}
+
+.pw-heading h1 {
+    margin-top: 14px;
+    font-size: clamp(2rem, 5vw, 3.15rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+}
+
+.pw-heading p {
+    max-width: 570px;
+    margin: 16px auto 0;
+    color: var(--color-muted);
+    font-size: 1.02rem;
+}
+
+.pw-tool {
+    display: grid;
+    gap: 24px;
+}
+
+.pw-card {
+    padding: 28px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+/* Çıktı */
+
+.pw-password-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 12px 16px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.pw-password {
+    flex: 1;
+    min-width: 0;
+    min-height: 1.5em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    user-select: all;
+}
+
+.pw-char.is-rakam {
+    color: var(--color-primary);
+}
+
+.pw-char.is-sembol {
+    color: #db2777;
+}
+
+.pw-placeholder {
+    color: var(--color-muted);
+    font-family: var(--font-inter), sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    user-select: none;
+}
+
+.pw-icon-btn {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-full);
+    color: var(--color-primary);
+    transition: background-color 0.2s, transform 0.4s var(--ease);
+}
+
+.pw-icon-btn:hover {
+    background: rgba(37, 99, 235, 0.08);
+    transform: rotate(90deg);
+}
+
+.pw-strength {
+    margin-top: 20px;
+}
+
+.pw-meter {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.pw-meter span {
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-border);
+    transition: background-color 0.25s;
+}
+
+.pw-meter.is-level-1 .is-filled {
+    background: #dc2626;
+}
+
+.pw-meter.is-level-2 .is-filled {
+    background: #f59e0b;
+}
+
+.pw-meter.is-level-3 .is-filled {
+    background: #22c55e;
+}
+
+.pw-meter.is-level-4 .is-filled {
+    background: #059669;
+}
+
+.pw-stats {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.pw-stats dt {
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.pw-stats dd {
+    margin-top: 2px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.pw-level.is-level-1 {
+    color: #dc2626;
+}
+
+.pw-level.is-level-2 {
+    color: #d97706;
+}
+
+.pw-level.is-level-3 {
+    color: #16a34a;
+}
+
+.pw-level.is-level-4 {
+    color: #059669;
+}
+
+.pw-note {
+    margin-top: 10px;
+    color: var(--color-muted);
+    font-size: 0.78rem;
+}
+
+.pw-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.pw-actions .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+    transform: none;
+}
+
+.pw-status {
+    margin-top: 10px;
+    color: #dc2626;
+    font-size: 0.82rem;
+    text-align: center;
+}
+
+.pw-status:empty {
+    margin-top: 0;
+}
+
+/* Ayarlar */
+
+.pw-settings h2 {
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+}
+
+.pw-length {
+    margin-top: 20px;
+}
+
+.pw-length-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.pw-length-head label,
+.pw-types legend {
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.pw-stepper {
+    display: grid;
+    grid-template-columns: 38px 52px 38px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.pw-stepper button {
+    display: grid;
+    place-items: center;
+    min-height: 38px;
+    color: var(--color-primary);
+    transition: background-color 0.2s;
+}
+
+.pw-stepper button:hover:not(:disabled) {
+    background: rgba(37, 99, 235, 0.08);
+}
+
+.pw-stepper button:disabled {
+    color: var(--color-muted);
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pw-stepper span {
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.pw-length input[type="range"] {
+    width: 100%;
+    margin-top: 14px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.pw-range-labels {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+}
+
+.pw-types {
+    min-width: 0;
+    margin-top: 24px;
+    border: 0;
+}
+
+.pw-types legend {
+    margin-bottom: 10px;
+}
+
+.pw-type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.pw-type {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.pw-type.is-active {
+    border-color: rgba(37, 99, 235, 0.45);
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.pw-type:has(input:disabled) {
+    cursor: not-allowed;
+}
+
+.pw-type input,
+.pw-option input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primary);
+    cursor: inherit;
+}
+
+.pw-type-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.pw-type-text strong {
+    font-size: 0.88rem;
+}
+
+.pw-type-text small {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+}
+
+.pw-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 18px;
+    cursor: pointer;
+}
+
+.pw-option input {
+    margin-top: 2px;
+}
+
+.pw-option strong {
+    display: block;
+    font-size: 0.9rem;
+}
+
+.pw-option small {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+.pw-privacy {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-muted);
+    font-size: 0.82rem;
+}
+
+/* Koyu tema */
+
+html.dark .pw-char.is-rakam,
+html.dark .pw-icon-btn,
+html.dark .pw-stepper button {
+    color: var(--color-accent);
+}
+
+html.dark .pw-stepper button:disabled {
+    color: var(--color-muted);
+}
+
+html.dark .pw-char.is-sembol {
+    color: #f472b6;
+}
+
+html.dark .pw-type.is-active {
+    border-color: rgba(96, 165, 250, 0.45);
+    background: rgba(96, 165, 250, 0.1);
+}
+
+html.dark .pw-level.is-level-1,
+html.dark .pw-status {
+    color: #f87171;
+}
+
+html.dark .pw-level.is-level-2 {
+    color: #fbbf24;
+}
+
+html.dark .pw-level.is-level-3 {
+    color: #4ade80;
+}
+
+html.dark .pw-level.is-level-4 {
+    color: #34d399;
+}
+
+@media (max-width: 680px) {
+    .pw-type-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .pw-page {
+        padding: 48px 16px 80px;
+    }
+
+    .pw-card {
+        padding: 20px;
+    }
+
+    .pw-password {
+        font-size: 1.2rem;
+    }
+
+    .pw-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .pw-actions {
+        grid-template-columns: 1fr;
+    }
+}

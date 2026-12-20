@@ -26,7 +26,7 @@ export default function PrivacyPage() {
                             aletkutusu.dev&apos;i kullanırken bilgilerinize ne olduğunu kısa ve
                             açık şekilde anlatıyoruz.
                         </p>
-                        <p className="privacy-updated">Son güncelleme: 19 Aralık 2026</p>
+                        <p className="privacy-updated">Son güncelleme: 20 Aralık 2026</p>
                     </header>
 
                     <div className="privacy-content">
@@ -65,6 +65,11 @@ export default function PrivacyPage() {
                                     hiçbir sunucuya yüklenmez. Kesme, önizleme ve ZIP
                                     oluşturma cihazınızda yapılır; parçalar doğrudan
                                     cihazınıza indirilir.
+                                </li>
+                                <li>
+                                    <strong>Şifre Oluşturucu:</strong> Şifreler tarayıcınızın
+                                    güvenli rastgele sayı üreteciyle cihazınızda oluşturulur;
+                                    hiçbir sunucuya gönderilmez ve kaydedilmez.
                                 </li>
                             </ul>
                             <p>

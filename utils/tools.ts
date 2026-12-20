@@ -41,8 +41,10 @@ export const tools: Tool[] = [
     name: "Şifre Oluşturucu",
     description:
         "Güvenlik ihtiyaçlarınıza uygun güçlü ve rastgele şifreler oluşturun.",
-    category: "Geliştirici",
+    category: "Güvenlik",
     icon: KeyRound,
+    href: "/sifre-olusturucu",
+    comingSoon: false,
   },
   {
     name: "Vücut Kitle İndeksi Hesaplayıcı",

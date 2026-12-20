@@ -5,7 +5,7 @@ export const openGraphImageSize = {
     height: 630,
 };
 
-type OpenGraphVisual = "tools" | "qr" | "chart" | "grid";
+type OpenGraphVisual = "tools" | "qr" | "chart" | "grid" | "password";
 
 type OpenGraphImageOptions = {
     badge: string;
@@ -204,10 +204,70 @@ function GridVisual() {
     );
 }
 
+/** A generated password with a full strength meter under it. */
+function PasswordVisual() {
+    return (
+        <div
+            style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 18,
+                width: 224,
+            }}
+        >
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    height: 66,
+                    borderRadius: 16,
+                    color: "#ffffff",
+                    background: "#0f172a",
+                    fontSize: 27,
+                    fontWeight: 700,
+                    letterSpacing: 2,
+                }}
+            >
+                k7#Qm!x2Rp
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+                {[0, 1, 2, 3].map((index) => (
+                    <div
+                        key={index}
+                        style={{
+                            display: "flex",
+                            flex: 1,
+                            height: 10,
+                            borderRadius: 999,
+                            background: "#2563eb",
+                        }}
+                    />
+                ))}
+            </div>
+            <div
+                style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    color: "#64748b",
+                    fontSize: 17,
+                    fontWeight: 600,
+                }}
+            >
+                <div style={{ display: "flex" }}>Güç</div>
+                <div style={{ display: "flex", color: "#2563eb", fontWeight: 800 }}>
+                    Çok güçlü
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "qr") return <QrVisual />;
     if (type === "chart") return <ChartVisual />;
     if (type === "grid") return <GridVisual />;
+    if (type === "password") return <PasswordVisual />;
     return <ToolsVisual />;
 }
 

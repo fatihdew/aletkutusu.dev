@@ -28,8 +28,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.9,
         },
         {
+            url: `${siteUrl}/sifre-olusturucu`,
+            lastModified: new Date("2026-12-20"),
+            changeFrequency: "monthly",
+            priority: 0.9,
+        },
+        {
             url: `${siteUrl}/gizlilik`,
-            lastModified: new Date("2026-12-19"),
+            lastModified: new Date("2026-12-20"),
             changeFrequency: "yearly",
             priority: 0.3,
         },
