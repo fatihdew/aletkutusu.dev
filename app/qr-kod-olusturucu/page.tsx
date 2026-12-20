@@ -1,34 +1,41 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
+import ToolGuide from "@/components/ToolGuide";
+import { pageMetadata, toolJsonLd } from "@/utils/site";
 import QrCodeGenerator from "./qr-code-generator";
+import { rehber } from "./rehber";
 
-export const metadata: Metadata = {
-    title: "QR Kod Oluşturucu",
+export const metadata: Metadata = pageMetadata({
+    title: "Ücretsiz QR Kod Oluşturucu",
     description:
-        "Bağlantı, metin, kişi ve Wi-Fi bilgileri için ücretsiz QR kod oluşturun.",
-    alternates: {
-        canonical: "/qr-kod-olusturucu",
-    },
-    openGraph: {
-        type: "website",
-        locale: "tr_TR",
-        url: "/qr-kod-olusturucu",
-        title: "Ücretsiz QR Kod Oluşturucu",
-        description:
-            "Bağlantı, metin, kişi ve Wi-Fi bilgileri için renkli ve logolu QR kodlar oluşturun.",
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Ücretsiz QR Kod Oluşturucu",
-        description:
-            "Bağlantı, metin, kişi ve Wi-Fi bilgileri için renkli ve logolu QR kodlar oluşturun.",
-    },
-};
+        "Bağlantı, metin, kişi kartı ve Wi-Fi için ücretsiz QR kod oluşturun. Renk, desen ve logo ekleyin; PNG veya SVG olarak indirin.",
+    path: "/qr-kod-olusturucu",
+    socialDescription:
+        "Bağlantı, metin, kişi ve Wi-Fi bilgileri için renkli, desenli ve logolu QR kodlar oluşturun.",
+});
+
+const jsonLd = toolJsonLd({
+    name: "QR Kod Oluşturucu",
+    path: "/qr-kod-olusturucu",
+    description:
+        "Bağlantı, metin, kişi kartı ve Wi-Fi bilgileri için renkli, desenli ve logolu QR kodlar oluşturan ücretsiz araç.",
+    applicationCategory: "UtilitiesApplication",
+    applicationSubCategory: "QR kod oluşturucu",
+    featureList: [
+        "Bağlantı, metin, kişi kartı (vCard) ve Wi-Fi QR kodu",
+        "Renk, modül deseni ve köşe şekli seçimi",
+        "QR kodun ortasına logo ekleme",
+        "PNG veya SVG olarak indirme ve panoya kopyalama",
+    ],
+    faqs: rehber.faqs,
+});
 
 export default function QrCodeGeneratorPage() {
     return (
         <>
+            <JsonLd data={jsonLd} />
             <Navbar />
             <main className="qr-page">
                 <div className="qr-page-glow" aria-hidden="true" />
@@ -43,6 +50,7 @@ export default function QrCodeGeneratorPage() {
                     </div>
                     <QrCodeGenerator />
                 </section>
+                <ToolGuide toolName="QR Kod Oluşturucu" {...rehber} />
             </main>
             <Footer />
         </>

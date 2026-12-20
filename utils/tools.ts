@@ -1,0 +1,65 @@
+import {
+  QrCode,
+  PiggyBank,
+  Grid3x3,
+  KeyRound,
+  Activity,
+  Ruler,
+  FileCode,
+} from "lucide-react";
+import type { Tool } from "@/components/ToolCard";
+
+export const tools: Tool[] = [
+  {
+    name: "QR Kod Oluşturucu",
+    description:
+        "Bağlantı, metin ve kişi bilgileri için saniyeler içinde özel QR kodlar oluşturun.",
+    category: "Araçlar",
+    icon: QrCode,
+    href: "/qr-kod-olusturucu",
+    comingSoon: false,
+  },
+  {
+    name: "Finansal Özgürlük Hesaplayıcı",
+    description:
+        "Finansal bağımsızlığa ulaşmanızın kaç yıl süreceğini tahmin edin.",
+    category: "Finans",
+    icon: PiggyBank,
+    href: "/finansal-ozgurluk-hesaplayici",
+    comingSoon: false,
+  },
+  {
+    name: "Instagram Grid Bölücü",
+    description:
+        "Geniş görselinizi profilinizde tek parça görünen Instagram postlarına bölün.",
+    category: "Görsel",
+    icon: Grid3x3,
+    href: "/instagram-grid-bolucu",
+    comingSoon: false,
+  },
+  {
+    name: "Şifre Oluşturucu",
+    description:
+        "Güvenlik ihtiyaçlarınıza uygun güçlü ve rastgele şifreler oluşturun.",
+    category: "Geliştirici",
+    icon: KeyRound,
+  },
+  {
+    name: "Vücut Kitle İndeksi Hesaplayıcı",
+    description: "Boy ve kilo bilgilerinizi kullanarak vücut kitle indeksinizi öğrenin.",
+    category: "Sağlık",
+    icon: Activity,
+  },
+  {
+    name: "Birim Dönüştürücü",
+    description: "Uzunluk, ağırlık, sıcaklık ve daha fazlasını birimler arasında dönüştürün.",
+    category: "Dönüştürücü",
+    icon: Ruler,
+  },
+  {
+    name: "Markdown Önizleme",
+    description: "Markdown yazın ve biçimlendirilmiş çıktıyı anında önizleyin.",
+    category: "Geliştirici",
+    icon: FileCode,
+  },
+];

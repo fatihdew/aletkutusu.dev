@@ -1,36 +1,37 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { siteDescription, siteName, siteTitle, siteUrl } from "@/utils/site";
 
+// Turkish İ, Ş and Ğ live in latin-ext, so it is preloaded along with latin.
 const inter = Inter({
-    subsets: ["latin"],
+    subsets: ["latin", "latin-ext"],
     variable: "--font-inter",
     display: "swap",
 });
 
+// The canonical URL is set per page: a canonical here would be inherited by
+// every page that does not set its own and point it at the home page.
 export const metadata: Metadata = {
-    metadataBase: new URL("https://aletkutusu.dev"),
+    metadataBase: new URL(siteUrl),
     title: {
-        default: "aletkutusu.dev — Ücretsiz Çevrimiçi Araçlar",
-        template: "%s | aletkutusu.dev",
+        default: siteTitle,
+        template: `%s | ${siteName}`,
     },
-    description:
-        "QR kod oluşturucu, finans hesaplayıcıları, şifre oluşturucu, dönüştürücüler ve daha fazlasını içeren ücretsiz çevrimiçi araçlar.",
-    alternates: {
-        canonical: "/",
-    },
+    description: siteDescription,
+    applicationName: siteName,
     openGraph: {
         type: "website",
         locale: "tr_TR",
         url: "/",
-        siteName: "aletkutusu.dev",
-        title: "aletkutusu.dev — Ücretsiz Çevrimiçi Araçlar",
+        siteName,
+        title: siteTitle,
         description:
             "Günlük ihtiyaçlarınız için hızlı, sade ve ücretsiz çevrimiçi araçlar.",
     },
     twitter: {
         card: "summary_large_image",
-        title: "aletkutusu.dev — Ücretsiz Çevrimiçi Araçlar",
+        title: siteTitle,
         description:
             "Günlük ihtiyaçlarınız için hızlı, sade ve ücretsiz çevrimiçi araçlar.",
     },

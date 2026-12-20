@@ -2115,6 +2115,145 @@ html.dark .privacy-content a {
 }
 
 /* -------------------------------------------------- */
+/* Tool guide & FAQ                                     */
+/* -------------------------------------------------- */
+
+.tool-guide {
+    position: relative;
+    display: grid;
+    gap: 24px;
+    width: 100%;
+    max-width: 860px;
+    margin: 72px auto 0;
+}
+
+.tool-guide-card {
+    padding: 36px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.tool-guide-card h2 {
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+}
+
+.tool-guide-steps {
+    display: grid;
+    gap: 20px;
+    margin-top: 24px;
+    list-style: none;
+}
+
+.tool-guide-steps li {
+    display: flex;
+    gap: 16px;
+}
+
+.tool-guide-step-number {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--color-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.tool-guide-steps h3 {
+    margin-top: 4px;
+    font-size: 1rem;
+}
+
+.tool-guide-steps p,
+.tool-faq p {
+    margin-top: 6px;
+    color: var(--color-muted);
+}
+
+.tool-faq {
+    margin-top: 16px;
+}
+
+.tool-faq details {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.tool-faq details:last-child {
+    border-bottom: 0;
+}
+
+.tool-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.tool-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.tool-faq summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border-right: 2px solid var(--color-muted);
+    border-bottom: 2px solid var(--color-muted);
+    transform: translateY(-3px) rotate(45deg);
+    transition: transform 0.2s var(--ease);
+}
+
+.tool-faq details[open] summary::after {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+.tool-faq summary:hover {
+    color: var(--color-primary);
+}
+
+.tool-faq summary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.tool-faq p {
+    margin-top: 0;
+    padding-bottom: 18px;
+}
+
+html.dark .tool-guide-step-number {
+    background: rgba(96, 165, 250, 0.14);
+    color: var(--color-accent);
+}
+
+html.dark .tool-faq summary:hover {
+    color: var(--color-accent);
+}
+
+@media (max-width: 520px) {
+    .tool-guide {
+        margin-top: 56px;
+    }
+
+    .tool-guide-card {
+        padding: 24px;
+    }
+}
+
+/* -------------------------------------------------- */
 /* Instagram Grid Bölücü                                */
 /* -------------------------------------------------- */
 

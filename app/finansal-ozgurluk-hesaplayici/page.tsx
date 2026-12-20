@@ -2,71 +2,42 @@ import type { Metadata } from "next";
 import { PiggyBank } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
+import ToolGuide from "@/components/ToolGuide";
+import { pageMetadata, toolJsonLd } from "@/utils/site";
 import FinansalOzgurlukHesaplayici from "./components/FinansalOzgurlukHesaplayici";
+import { rehber } from "./rehber";
 
-export const metadata: Metadata = {
-    title: "Finansal Özgürlük Hesaplayıcısı",
+export const metadata: Metadata = pageMetadata({
+    title: "Finansal Özgürlük (FIRE) Hesaplayıcısı",
     description:
-        "FIRE hedefinizi, gereken sermayeyi ve finansal özgürlüğe kalan süreyi reel getiriyle hesaplayın.",
-    alternates: {
-        canonical: "/finansal-ozgurluk-hesaplayici",
-    },
-    openGraph: {
-        type: "website",
-        locale: "tr_TR",
-        url: "/finansal-ozgurluk-hesaplayici",
-        title: "Finansal Özgürlük Hesaplayıcısı",
-        description:
-            "Birikim, gelir, gider, getiri ve enflasyon varsayımlarınızla FIRE yol haritanızı oluşturun.",
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "Finansal Özgürlük Hesaplayıcısı",
-        description:
-            "FIRE hedefinizi, gereken sermayeyi ve hedefe kalan süreyi ücretsiz hesaplayın.",
-    },
-};
+        "FIRE hedefinizi, gereken sermayeyi ve finansal özgürlüğe kalan süreyi reel getiriyle hesaplayın. Lean, Coast, Barista ve Fat FIRE senaryolarını karşılaştırın.",
+    path: "/finansal-ozgurluk-hesaplayici",
+    socialTitle: "Finansal Özgürlük Hesaplayıcısı",
+    socialDescription:
+        "Birikim, gelir, gider, getiri ve enflasyon varsayımlarınızla FIRE yol haritanızı oluşturun.",
+});
+
+const jsonLd = toolJsonLd({
+    name: "Finansal Özgürlük Hesaplayıcısı",
+    path: "/finansal-ozgurluk-hesaplayici",
+    description:
+        "Gelir, gider, birikim, getiri ve enflasyon varsayımlarıyla finansal özgürlük hedefini hesaplayan ücretsiz FIRE aracı.",
+    applicationCategory: "FinanceApplication",
+    applicationSubCategory: "Finansal planlama hesaplayıcısı",
+    featureList: [
+        "Reel ve nominal birikim projeksiyonu",
+        "Lean, Coast, Barista ve Fat FIRE karşılaştırması",
+        "Güvenli çekim oranı analizi",
+        "Getiri ve tasarruf duyarlılık analizi",
+    ],
+    faqs: rehber.faqs,
+});
 
 export default function FinansalOzgurlukSayfasi() {
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        name: "Finansal Özgürlük Hesaplayıcısı",
-        url: "https://aletkutusu.dev/finansal-ozgurluk-hesaplayici",
-        description:
-            "Gelir, gider, birikim, getiri ve enflasyon varsayımlarıyla finansal özgürlük hedefini hesaplayan ücretsiz FIRE aracı.",
-        applicationCategory: "FinanceApplication",
-        applicationSubCategory: "Finansal planlama hesaplayıcısı",
-        operatingSystem: "Tüm platformlar",
-        browserRequirements: "JavaScript destekleyen modern bir web tarayıcısı",
-        inLanguage: "tr-TR",
-        isAccessibleForFree: true,
-        offers: {
-            "@type": "Offer",
-            price: "0",
-            priceCurrency: "TRY",
-        },
-        featureList: [
-            "Reel ve nominal birikim projeksiyonu",
-            "Lean, Coast, Barista ve Fat FIRE karşılaştırması",
-            "Güvenli çekim oranı analizi",
-            "Getiri ve tasarruf duyarlılık analizi",
-        ],
-        publisher: {
-            "@type": "Organization",
-            name: "aletkutusu.dev",
-            url: "https://aletkutusu.dev",
-        },
-    };
-
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-                }}
-            />
+            <JsonLd data={jsonLd} />
             <Navbar />
             <main className="fire-page">
                 <div className="fire-page-glow" aria-hidden="true" />
@@ -84,6 +55,7 @@ export default function FinansalOzgurlukSayfasi() {
                     </header>
                     <FinansalOzgurlukHesaplayici />
                 </section>
+                <ToolGuide toolName="Finansal Özgürlük Hesaplayıcısı" {...rehber} />
             </main>
             <Footer />
         </>

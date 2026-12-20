@@ -2,29 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { pageMetadata } from "@/utils/site";
 
-const description =
-    "aletkutusu.dev araçlarına girdiğiniz bilgiler tarayıcınızda işlenir ve sunucuya gönderilmez. Çerez, analitik veya izleme yoktur.";
-
-export const metadata: Metadata = {
-    title: "Gizlilik",
-    description,
-    alternates: {
-        canonical: "/gizlilik",
-    },
-    openGraph: {
-        type: "website",
-        locale: "tr_TR",
-        url: "/gizlilik",
-        title: "aletkutusu.dev Gizlilik",
-        description,
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "aletkutusu.dev Gizlilik",
-        description,
-    },
-};
+export const metadata: Metadata = pageMetadata({
+    title: "Gizlilik Politikası",
+    description:
+        "aletkutusu.dev araçlarına girdiğiniz bilgiler tarayıcınızda işlenir ve sunucuya gönderilmez. Çerez, analitik veya izleme yoktur.",
+    path: "/gizlilik",
+    socialTitle: "aletkutusu.dev Gizlilik",
+});
 
 export default function PrivacyPage() {
     return (
