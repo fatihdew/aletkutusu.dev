@@ -76,6 +76,10 @@ export default function PrivacyPage() {
                                     kilo bilgileriniz yalnızca tarayıcınızda hesaplanır;
                                     sunucuya gönderilmez ve saklanmaz.
                                 </li>
+                                <li>
+                                    <strong>Birim Dönüştürücü:</strong> Girdiğiniz değerler
+                                    tarayıcınızda dönüştürülür; hiçbir sunucuya gönderilmez.
+                                </li>
                             </ul>
                             <p>
                                 Bu bilgiler hiçbir yerde saklanmaz. Sayfayı kapattığınızda

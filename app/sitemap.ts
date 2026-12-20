@@ -40,6 +40,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.9,
         },
         {
+            url: `${siteUrl}/birim-donusturucu`,
+            lastModified: new Date("2026-12-20"),
+            changeFrequency: "monthly",
+            priority: 0.9,
+        },
+        {
             url: `${siteUrl}/gizlilik`,
             lastModified: new Date("2026-12-20"),
             changeFrequency: "yearly",

@@ -59,6 +59,8 @@ export const tools: Tool[] = [
     description: "Uzunluk, ağırlık, sıcaklık ve daha fazlasını birimler arasında dönüştürün.",
     category: "Dönüştürücü",
     icon: Ruler,
+    href: "/birim-donusturucu",
+    comingSoon: false,
   },
   {
     name: "Markdown Önizleme",

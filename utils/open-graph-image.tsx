@@ -5,7 +5,14 @@ export const openGraphImageSize = {
     height: 630,
 };
 
-type OpenGraphVisual = "tools" | "qr" | "chart" | "grid" | "password" | "bmi";
+type OpenGraphVisual =
+    | "tools"
+    | "qr"
+    | "chart"
+    | "grid"
+    | "password"
+    | "bmi"
+    | "units";
 
 type OpenGraphImageOptions = {
     badge: string;
@@ -356,12 +363,85 @@ function BmiVisual() {
     );
 }
 
+/** Two values in different units with a swap arrow between them. */
+function UnitsVisual() {
+    const box = (value: string, unit: string, highlighted: boolean) => (
+        <div
+            style={{
+                display: "flex",
+                alignItems: "baseline",
+                justifyContent: "space-between",
+                width: 214,
+                padding: "14px 18px",
+                borderRadius: 16,
+                border: highlighted ? "2px solid #2563eb" : "1px solid #e2e8f0",
+                background: highlighted ? "rgba(37,99,235,0.08)" : "#f8fafc",
+            }}
+        >
+            <div
+                style={{
+                    display: "flex",
+                    color: highlighted ? "#2563eb" : "#0f172a",
+                    fontSize: 32,
+                    fontWeight: 800,
+                    letterSpacing: -1,
+                }}
+            >
+                {value}
+            </div>
+            <div style={{ display: "flex", color: "#64748b", fontSize: 20, fontWeight: 700 }}>
+                {unit}
+            </div>
+        </div>
+    );
+
+    return (
+        <div
+            style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 10,
+            }}
+        >
+            {box("1", "km", false)}
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 40,
+                    height: 40,
+                    borderRadius: 999,
+                    color: "#ffffff",
+                    background: "#2563eb",
+                }}
+            >
+                <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                >
+                    <path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16" />
+                </svg>
+            </div>
+            {box("0,6214", "mi", true)}
+        </div>
+    );
+}
+
 function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "qr") return <QrVisual />;
     if (type === "chart") return <ChartVisual />;
     if (type === "grid") return <GridVisual />;
     if (type === "password") return <PasswordVisual />;
     if (type === "bmi") return <BmiVisual />;
+    if (type === "units") return <UnitsVisual />;
     return <ToolsVisual />;
 }
 
