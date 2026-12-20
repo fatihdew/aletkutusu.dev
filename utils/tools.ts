@@ -67,5 +67,7 @@ export const tools: Tool[] = [
     description: "Markdown yazın ve biçimlendirilmiş çıktıyı anında önizleyin.",
     category: "Geliştirici",
     icon: FileCode,
+    href: "/markdown-onizleme",
+    comingSoon: false,
   },
 ];

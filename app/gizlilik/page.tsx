@@ -80,19 +80,27 @@ export default function PrivacyPage() {
                                     <strong>Birim Dönüştürücü:</strong> Girdiğiniz değerler
                                     tarayıcınızda dönüştürülür; hiçbir sunucuya gönderilmez.
                                 </li>
+                                <li>
+                                    <strong>Markdown Önizleme:</strong> Yazdığınız metin
+                                    tarayıcınızda işlenir ve önizlenir; hiçbir sunucuya
+                                    gönderilmez. Kaldığınız yerden devam edebilmeniz için
+                                    taslağınız yalnızca tarayıcınızda saklanır.
+                                </li>
                             </ul>
                             <p>
-                                Bu bilgiler hiçbir yerde saklanmaz. Sayfayı kapattığınızda
-                                veya yenilediğinizde silinir.
+                                Markdown Önizleme taslağı dışında bu bilgiler hiçbir yerde
+                                saklanmaz. Sayfayı kapattığınızda veya yenilediğinizde silinir.
                             </p>
                         </section>
 
                         <section>
                             <h2>Tarayıcınızda saklananlar</h2>
                             <p>
-                                Yalnızca açık veya koyu tema tercihiniz, tarayıcınızın yerel
-                                depolamasında (<code>localStorage</code>) tutulur. Bu bilgi
-                                cihazınızdan çıkmaz. Tarayıcı verilerinizi temizleyerek
+                                Tarayıcınızın yerel depolamasında (<code>localStorage</code>)
+                                yalnızca iki şey tutulur: açık veya koyu tema tercihiniz ve
+                                Markdown Önizleme&apos;de yazdığınız taslak metin. Bu bilgiler
+                                cihazınızdan çıkmaz. Taslağı araçtaki &quot;Temizle&quot;
+                                düğmesiyle, hepsini ise tarayıcı verilerinizi temizleyerek
                                 istediğiniz zaman silebilirsiniz.
                             </p>
                         </section>

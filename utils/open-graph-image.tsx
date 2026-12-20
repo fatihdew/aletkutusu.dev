@@ -12,7 +12,8 @@ type OpenGraphVisual =
     | "grid"
     | "password"
     | "bmi"
-    | "units";
+    | "units"
+    | "markdown";
 
 type OpenGraphImageOptions = {
     badge: string;
@@ -435,6 +436,77 @@ function UnitsVisual() {
     );
 }
 
+/** Markdown source on top, its rendered result below. */
+function MarkdownVisual() {
+    const mono = { display: "flex", fontFamily: "monospace", fontSize: 16, lineHeight: 1.5 };
+    const muted = "#94a3b8";
+
+    return (
+        <div
+            style={{
+                display: "flex",
+                flexDirection: "column",
+                width: 250,
+                overflow: "hidden",
+                borderRadius: 18,
+                border: "1px solid #e2e8f0",
+                background: "#ffffff",
+            }}
+        >
+            <div
+                style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    padding: "14px 18px",
+                    background: "#f8fafc",
+                    borderBottom: "1px solid #e2e8f0",
+                    color: "#334155",
+                }}
+            >
+                <div style={mono}>
+                    <span style={{ color: muted }}>#&nbsp;</span>Başlık
+                </div>
+                <div style={mono}>
+                    <span style={{ color: muted }}>**</span>kalın
+                    <span style={{ color: muted }}>**</span>&nbsp;metin
+                </div>
+                <div style={mono}>
+                    <span style={{ color: muted }}>-&nbsp;</span>liste
+                </div>
+            </div>
+            <div
+                style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 6,
+                    padding: "14px 18px 18px",
+                    color: "#0f172a",
+                }}
+            >
+                <div style={{ display: "flex", fontSize: 26, fontWeight: 800, letterSpacing: -0.5 }}>
+                    Başlık
+                </div>
+                <div style={{ display: "flex", fontSize: 17 }}>
+                    <span style={{ fontWeight: 800 }}>kalın</span>&nbsp;metin
+                </div>
+                <div style={{ display: "flex", alignItems: "center", fontSize: 17 }}>
+                    <div
+                        style={{
+                            display: "flex",
+                            width: 7,
+                            height: 7,
+                            marginRight: 10,
+                            borderRadius: 999,
+                            background: "#2563eb",
+                        }}
+                    />
+                    liste
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "qr") return <QrVisual />;
     if (type === "chart") return <ChartVisual />;
@@ -442,6 +514,7 @@ function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "password") return <PasswordVisual />;
     if (type === "bmi") return <BmiVisual />;
     if (type === "units") return <UnitsVisual />;
+    if (type === "markdown") return <MarkdownVisual />;
     return <ToolsVisual />;
 }
 
