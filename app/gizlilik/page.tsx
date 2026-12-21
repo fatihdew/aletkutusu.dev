@@ -116,6 +116,14 @@ export default function PrivacyPage() {
                                 (<code>sessionStorage</code>) teknik bir işaret yazar. Bu işaret
                                 kişisel bilgi içermez ve sekmeyi kapattığınızda silinir.
                             </p>
+                            <p>
+                                Bir ofis belgesini ilk dönüştürdüğünüzde indirilen dönüştürme
+                                motoru, her ziyarette yeniden indirilmesin diye tarayıcınızın
+                                site verilerinde (<code>Cache Storage</code>) saklanır. Bunlar
+                                yalnızca programın kendi dosyalarıdır; belgeleriniz veya kişisel
+                                bilgileriniz saklanmaz. Tarayıcı verilerinizi temizleyerek
+                                istediğiniz zaman silebilirsiniz.
+                            </p>
                         </section>
 
                         <section>
@@ -133,8 +141,9 @@ export default function PrivacyPage() {
                                 PDF Dönüştürücü&apos;de bir Word, PowerPoint veya Excel belgesi
                                 dönüştürdüğünüzde, LibreOffice&apos;in tarayıcıda çalışan sürümü
                                 olan dönüştürme motoru allotropia&apos;nın ZetaOffice içerik
-                                dağıtım ağından (<code>cdn.zetaoffice.net</code>) indirilir. Bu
-                                istekte belgeleriniz gönderilmez; yalnızca her web isteğinde
+                                dağıtım ağından (<code>cdn.zetaoffice.net</code>) indirilir;
+                                sonraki kullanımlarda bu sunucuya yalnızca motorun güncel olup
+                                olmadığı sorulur. Bu isteklerde belgeleriniz gönderilmez; yalnızca her web isteğinde
                                 olduğu gibi IP adresiniz ve tarayıcı bilgileriniz bu sunucuya
                                 ulaşır. Görsel dönüştürme ve sitenin diğer araçları üçüncü taraf
                                 bir kaynak kullanmaz.

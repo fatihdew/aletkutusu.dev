@@ -8,6 +8,7 @@
  */
 
 import { belgeyiHafiflet } from "./belgeyiHafiflet";
+import { motorDosyalariniHazirla, motorOnbelleginiSil } from "./motorOnbellegi";
 
 /** Where soffice.js/.wasm/.data are served from. Override to self-host. */
 const MOTOR_ADRESI = (
@@ -110,6 +111,13 @@ interface ZetaHelperMain {
         print?: (metin: string) => void;
         printErr?: (metin: string) => void;
         preRun?: (() => void)[];
+        /** Emscripten: the contents of soffice.data, in place of downloading it. */
+        getPreloadedPackage?: (adres: string, boyut: number) => ArrayBuffer | null;
+        /** Emscripten: compiles soffice.wasm, in place of downloading it. */
+        instantiateWasm?: (
+            baglantilar: WebAssembly.Imports,
+            teslimEt: (ornek: WebAssembly.Instance, modul: WebAssembly.Module) => void,
+        ) => object;
     };
     FS: EmscriptenFS;
     thrPort: MessagePort;
@@ -255,6 +263,16 @@ class OfisMotoru {
     }
 }
 
+async function wasmiDerle(
+    yanit: Response,
+    baglantilar: WebAssembly.Imports,
+): Promise<WebAssembly.WebAssemblyInstantiatedSource> {
+    if (typeof WebAssembly.instantiateStreaming === "function") {
+        return WebAssembly.instantiateStreaming(yanit, baglantilar);
+    }
+    return WebAssembly.instantiate(await yanit.arrayBuffer(), baglantilar);
+}
+
 async function baslat(): Promise<OfisMotoru> {
     if (!window.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
         throw new Error(
@@ -305,6 +323,31 @@ async function baslat(): Promise<OfisMotoru> {
             fs.writeFile(`${KAYIT_DIZINI}/aletkutusu-ayarlar.xcd`, motorAyarlari());
         },
     ];
+
+    // The two large files come from the browser's own store after the first
+    // visit (see motorOnbellegi.ts); without one the engine downloads them itself.
+    const dosyalar = await motorDosyalariniHazirla(
+        MOTOR_ADRESI,
+        (oran) => durumuBildir({ asama: "indiriliyor", oran }),
+        YUKLEME_SURESI_SINIRI,
+    );
+    if (dosyalar) {
+        durumuBildir({ asama: "baslatiliyor" });
+        zhm.Module.getPreloadedPackage = () => dosyalar.data;
+        zhm.Module.instantiateWasm = (baglantilar, teslimEt) => {
+            wasmiDerle(dosyalar.wasm, baglantilar).then(
+                ({ instance, module }) => teslimEt(instance, module),
+                (hata: unknown) => {
+                    // A damaged cached copy would fail the same way on every visit;
+                    // running out of memory (RangeError) says nothing about the copy.
+                    if (!(hata instanceof RangeError)) void motorOnbelleginiSil();
+                    motorCoktu(`Aborted(wasm: ${String(hata)})`);
+                },
+            );
+            // An empty object tells Emscripten the instance arrives later.
+            return {};
+        };
+    }
 
     return new Promise<OfisMotoru>((coz, reddet) => {
         const zamanlayici = window.setTimeout(
