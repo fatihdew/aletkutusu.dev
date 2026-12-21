@@ -97,6 +97,39 @@ function slaytMetinleriniDuzelt(sekiller, eskiPowerPoint) {
     }
 }
 
+/**
+ * Opens the document, read-only and without a window. A document LibreOffice
+ * thinks is damaged is opened again in its repair mode, which desktop
+ * LibreOffice offers in a "repair the file?" dialog; here nobody could answer
+ * it, so the load just failed. Some programs write packages LibreOffice rejects
+ * though their content is sound: WPS Office stores pictures uncompressed but
+ * marks them as having their sizes after the data (a zip data descriptor).
+ * Files that open normally never reach the second try.
+ */
+function belgeyiAc(yol) {
+    const ozellikler = [ozellik("Hidden", true), ozellik("ReadOnly", true)];
+    let ilkHata;
+    try {
+        const model = zHT.desktop.loadComponentFromURL("file://" + yol, "_blank", 0, ozellikler);
+        if (model) return model;
+    } catch (hata) {
+        ilkHata = hata;
+    }
+    try {
+        const model = zHT.desktop.loadComponentFromURL("file://" + yol, "_blank", 0, [
+            ...ozellikler,
+            ozellik("RepairPackage", true),
+        ]);
+        if (model) {
+            console.debug("[LibreOffice] belge onarım kipinde açıldı");
+            return model;
+        }
+    } catch {
+        // The first failure says more about the file than this one.
+    }
+    throw ilkHata ?? new Error("Belge açılamadı.");
+}
+
 function hataMesaji(hata) {
     try {
         const istisna = zetajs.catchUnoException(hata);
@@ -113,11 +146,7 @@ zHT.thrPort.onmessage = (event) => {
 
     let model;
     try {
-        model = zHT.desktop.loadComponentFromURL("file://" + from, "_blank", 0, [
-            ozellik("Hidden", true),
-            ozellik("ReadOnly", true),
-        ]);
-        if (!model) throw new Error("Belge açılamadı.");
+        model = belgeyiAc(from);
         if (model.supportsService(SUNUM)) {
             const eskiPowerPoint = acilisFiltresi(model).startsWith(ESKI_POWERPOINT);
             const slaytlar = model.getDrawPages();
