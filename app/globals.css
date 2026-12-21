@@ -6409,3 +6409,705 @@ html.dark .cal-goals tr.is-current td.is-low {
         padding: 10px 8px;
     }
 }
+
+/* -------------------------------------------------- */
+/* Vücut Yağ Oranı Hesaplayıcı                          */
+/* -------------------------------------------------- */
+
+.bf-page {
+    position: relative;
+    min-height: calc(100vh - 68px);
+    padding: 72px 24px 110px;
+    overflow: hidden;
+    /* hidden yapışkan sonuç kartını bozar, clip bozmaz; clip'i tanımayan tarayıcılar hidden'da kalır. */
+    overflow: clip;
+}
+
+.bf-page-glow {
+    position: absolute;
+    inset: -180px 0 auto;
+    height: 520px;
+    background: radial-gradient(circle at 50% 20%, rgba(37, 99, 235, 0.14), transparent 62%);
+    pointer-events: none;
+}
+
+.bf-shell {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin-inline: auto;
+}
+
+.bf-heading {
+    max-width: 680px;
+    margin: 0 auto 40px;
+    text-align: center;
+}
+
+.bf-heading h1 {
+    margin-top: 14px;
+    font-size: clamp(2rem, 5vw, 3.15rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+}
+
+.bf-heading p {
+    max-width: 590px;
+    margin: 16px auto 0;
+    color: var(--color-muted);
+    font-size: 1.02rem;
+}
+
+/* Kategori ve durum renkleri: --bf-color çubuk ve noktalar, --bf-text yazılar için */
+
+.bf-cat-temel {
+    --bf-color: #0ea5e9;
+    --bf-text: #0369a1;
+}
+
+.bf-cat-sporcu {
+    --bf-color: #14b8a6;
+    --bf-text: #0f766e;
+}
+
+.bf-cat-fit,
+.bf-durum-iyi {
+    --bf-color: #22c55e;
+    --bf-text: #15803d;
+}
+
+.bf-cat-ortalama,
+.bf-durum-orta {
+    --bf-color: #f59e0b;
+    --bf-text: #b45309;
+}
+
+.bf-cat-obez,
+.bf-durum-yuksek {
+    --bf-color: #ef4444;
+    --bf-text: #b91c1c;
+}
+
+.bf-durum-notr {
+    --bf-color: #2563eb;
+    --bf-text: #1d4ed8;
+}
+
+.bf-tool {
+    display: grid;
+    gap: 24px;
+}
+
+.bf-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.bf-card {
+    padding: 28px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.bf-card h2 {
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+}
+
+/* Form */
+
+.bf-group {
+    min-width: 0;
+    margin-top: 20px;
+    border: 0;
+}
+
+.bf-group legend {
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.bf-chips {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.bf-chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 7px 6px;
+    border-radius: 10px;
+    color: var(--color-muted);
+    font-size: 0.86rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+.bf-chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.bf-chip:hover {
+    color: var(--color-primary);
+}
+
+.bf-chip.is-active {
+    color: var(--color-primary);
+    background: var(--color-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.bf-chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+/* Her alan etiket, kutu ve ipucu/hata için üç satır kaplar; subgrid sayesinde yan yana alanların
+   kutuları, etiketlerden biri iki satıra taşsa bile aynı hizada kalır. */
+.bf-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin-top: 20px;
+}
+
+.bf-field {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 8px;
+    align-content: start;
+}
+
+.bf-field label {
+    align-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.bf-optional {
+    color: var(--color-muted);
+    font-size: 0.74rem;
+    font-weight: 500;
+}
+
+.bf-input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.bf-input-wrap:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.bf-input-wrap.has-error {
+    border-color: #dc2626;
+}
+
+.bf-input-wrap input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 0;
+    outline: none;
+    color: var(--color-text);
+    background: transparent;
+    font: inherit;
+    font-size: 1.08rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+}
+
+.bf-input-wrap input::-webkit-outer-spin-button,
+.bf-input-wrap input::-webkit-inner-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+.bf-input-wrap input::placeholder {
+    color: var(--color-muted);
+    font-weight: 500;
+    opacity: 0.55;
+}
+
+.bf-input-wrap > span {
+    padding-right: 14px;
+    color: var(--color-muted);
+    font-weight: 600;
+}
+
+.bf-hint {
+    color: var(--color-muted);
+    font-size: 0.76rem;
+    line-height: 1.4;
+}
+
+.bf-field-error {
+    color: #dc2626;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.bf-note {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(37, 99, 235, 0.06);
+    color: var(--color-muted);
+    font-size: 0.84rem;
+}
+
+.bf-note svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--color-primary);
+}
+
+.bf-privacy {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-muted);
+    font-size: 0.82rem;
+}
+
+/* Sonuç */
+
+.bf-result {
+    position: sticky;
+    top: 92px;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    background: linear-gradient(160deg, var(--color-card), rgba(37, 99, 235, 0.04));
+}
+
+.bf-result-label {
+    color: var(--color-primary);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.bf-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.bf-value {
+    margin-top: 6px;
+    color: var(--bf-text, var(--color-text));
+    font-size: clamp(3rem, 8vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.bf-result.is-empty .bf-value {
+    color: var(--color-muted);
+}
+
+.bf-badge {
+    margin-top: 10px;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    color: var(--bf-text, var(--color-muted));
+    background: color-mix(in srgb, var(--bf-color, #94a3b8) 15%, transparent);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.bf-summary p {
+    max-width: 380px;
+    margin-top: 10px;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.bf-warning {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.1);
+    font-size: 0.84rem;
+    text-align: left;
+}
+
+.bf-warning svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.bf-gauge {
+    position: relative;
+    margin-top: 28px;
+}
+
+.bf-gauge-bar {
+    display: flex;
+    height: 12px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--color-border);
+}
+
+.bf-gauge-bar span {
+    flex-shrink: 0;
+    height: 100%;
+    background: var(--bf-color);
+    box-shadow: inset -2px 0 0 var(--color-card);
+}
+
+.bf-gauge-bar span:last-child {
+    box-shadow: none;
+}
+
+.bf-gauge-marker {
+    position: absolute;
+    top: -5px;
+    width: 8px;
+    height: 22px;
+    margin-left: -4px;
+    border: 2px solid var(--color-card);
+    border-radius: var(--radius-full);
+    background: var(--color-text);
+    box-shadow: var(--shadow-md);
+    transition: left 0.35s var(--ease);
+}
+
+.bf-gauge-ticks {
+    position: relative;
+    height: 16px;
+    margin-top: 8px;
+}
+
+.bf-gauge-ticks span {
+    position: absolute;
+    color: var(--color-muted);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    transform: translateX(-50%);
+}
+
+.bf-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.bf-details div {
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.bf-details dt {
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.bf-details dd {
+    margin-top: 4px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.bf-formula {
+    margin-top: 16px;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Oranlar ve kategoriler */
+
+.bf-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.bf-card-intro {
+    margin-top: 6px;
+    color: var(--color-muted);
+    font-size: 0.86rem;
+}
+
+.bf-ratio-list {
+    margin-top: 10px;
+}
+
+.bf-ratio-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.bf-ratio-name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.bf-ratio-name strong {
+    font-size: 0.92rem;
+}
+
+.bf-ratio-name small {
+    color: var(--color-muted);
+    font-size: 0.76rem;
+}
+
+.bf-ratio-value {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    text-align: right;
+}
+
+.bf-ratio-value strong {
+    color: var(--bf-text, var(--color-text));
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.bf-ratio-badge {
+    padding: 2px 9px;
+    border-radius: var(--radius-full);
+    color: var(--bf-text);
+    background: color-mix(in srgb, var(--bf-color) 14%, transparent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.bf-categories table {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.88rem;
+}
+
+.bf-categories th {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+.bf-categories td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--color-border);
+    font-variant-numeric: tabular-nums;
+}
+
+.bf-categories td {
+    white-space: nowrap;
+}
+
+.bf-categories td:first-child {
+    font-weight: 600;
+}
+
+.bf-categories th.is-selected {
+    color: var(--color-primary);
+}
+
+.bf-categories td.is-selected {
+    font-weight: 700;
+}
+
+.bf-categories tr:last-child td {
+    border-bottom: 0;
+}
+
+.bf-categories tr.is-current td {
+    color: var(--bf-text);
+    background: color-mix(in srgb, var(--bf-color) 12%, transparent);
+    font-weight: 700;
+}
+
+.bf-categories tr.is-current td:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.bf-categories tr.is-current td:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.bf-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: var(--radius-full);
+    background: var(--bf-color);
+}
+
+.bf-source {
+    margin-top: 16px;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+/* Koyu tema */
+
+html.dark .bf-cat-temel {
+    --bf-text: #7dd3fc;
+}
+
+html.dark .bf-cat-sporcu {
+    --bf-text: #5eead4;
+}
+
+html.dark .bf-cat-fit,
+html.dark .bf-durum-iyi {
+    --bf-text: #86efac;
+}
+
+html.dark .bf-cat-ortalama,
+html.dark .bf-durum-orta {
+    --bf-text: #fcd34d;
+}
+
+html.dark .bf-cat-obez,
+html.dark .bf-durum-yuksek {
+    --bf-text: #fca5a5;
+}
+
+html.dark .bf-durum-notr {
+    --bf-color: #3b82f6;
+    --bf-text: #93c5fd;
+}
+
+html.dark .bf-result-label,
+html.dark .bf-note svg,
+html.dark .bf-chip:hover,
+html.dark .bf-chip.is-active,
+html.dark .bf-categories th.is-selected {
+    color: var(--color-accent);
+}
+
+html.dark .bf-chip.is-active {
+    background: rgba(96, 165, 250, 0.14);
+}
+
+html.dark .bf-note {
+    background: rgba(96, 165, 250, 0.08);
+}
+
+html.dark .bf-field-error {
+    color: #f87171;
+}
+
+html.dark .bf-input-wrap input {
+    color-scheme: dark;
+}
+
+html.dark .bf-warning {
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.12);
+}
+
+/* Kategori tablosu dört sütun; yan yana sığmadığı genişlikte paneller alt alta dizilir. */
+@media (max-width: 1040px) {
+    .bf-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 860px) {
+    .bf-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bf-result {
+        position: static;
+    }
+}
+
+@media (max-width: 560px) {
+    .bf-page {
+        padding: 48px 16px 80px;
+    }
+
+    .bf-card {
+        padding: 20px;
+    }
+
+    .bf-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bf-details {
+        grid-template-columns: 1fr;
+    }
+
+    .bf-categories table {
+        font-size: 0.8rem;
+    }
+
+    .bf-categories th,
+    .bf-categories td {
+        padding: 9px 6px;
+    }
+
+    .bf-categories .is-other {
+        display: none;
+    }
+
+    .bf-categories td:last-child {
+        white-space: normal;
+    }
+}

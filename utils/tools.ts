@@ -8,6 +8,7 @@ import {
   FileCode,
   FileOutput,
   Flame,
+  PersonStanding,
 } from "lucide-react";
 import type { Tool } from "@/components/ToolCard";
 
@@ -63,6 +64,15 @@ export const tools: Tool[] = [
     category: "Sağlık",
     icon: Flame,
     href: "/gunluk-kalori-ihtiyaci-hesaplayici",
+    comingSoon: false,
+  },
+  {
+    name: "Vücut Yağ Oranı Hesaplayıcı",
+    description:
+        "Boyun, bel ve kalça ölçülerinizle vücut yağ oranınızı ve yağsız kütlenizi hesaplayın.",
+    category: "Sağlık",
+    icon: PersonStanding,
+    href: "/vucut-yag-orani-hesaplayici",
     comingSoon: false,
   },
   {

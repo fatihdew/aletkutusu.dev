@@ -15,7 +15,8 @@ type OpenGraphVisual =
     | "units"
     | "markdown"
     | "pdf"
-    | "calorie";
+    | "calorie"
+    | "bodyfat";
 
 type OpenGraphImageOptions = {
     badge: string;
@@ -678,6 +679,112 @@ function CalorieVisual() {
     );
 }
 
+/** A body fat percentage with its fat and lean mass split, over the category scale. */
+function BodyFatVisual() {
+    const segments = [
+        { color: "#0ea5e9", width: 21 },
+        { color: "#14b8a6", width: 42 },
+        { color: "#22c55e", width: 21 },
+        { color: "#f59e0b", width: 37 },
+        { color: "#ef4444", width: 77 },
+    ];
+
+    return (
+        <div
+            style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                width: 224,
+            }}
+        >
+            <div
+                style={{
+                    display: "flex",
+                    color: "#15803d",
+                    fontSize: 60,
+                    fontWeight: 800,
+                    letterSpacing: -3,
+                    lineHeight: 1,
+                }}
+            >
+                %15,8
+            </div>
+            <div
+                style={{
+                    display: "flex",
+                    marginTop: 10,
+                    padding: "5px 14px",
+                    borderRadius: 999,
+                    color: "#15803d",
+                    background: "rgba(34,197,94,0.15)",
+                    fontSize: 17,
+                    fontWeight: 700,
+                }}
+            >
+                Fit
+            </div>
+            <div
+                style={{
+                    position: "relative",
+                    display: "flex",
+                    width: 198,
+                    marginTop: 22,
+                }}
+            >
+                <div
+                    style={{
+                        display: "flex",
+                        width: 198,
+                        height: 12,
+                        overflow: "hidden",
+                        borderRadius: 999,
+                    }}
+                >
+                    {segments.map((segment) => (
+                        <div
+                            key={segment.color}
+                            style={{
+                                display: "flex",
+                                width: segment.width,
+                                height: 12,
+                                background: segment.color,
+                            }}
+                        />
+                    ))}
+                </div>
+                <div
+                    style={{
+                        position: "absolute",
+                        top: -5,
+                        left: 72,
+                        display: "flex",
+                        width: 8,
+                        height: 22,
+                        border: "2px solid #ffffff",
+                        borderRadius: 999,
+                        background: "#0f172a",
+                    }}
+                />
+            </div>
+            <div
+                style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    width: 198,
+                    marginTop: 14,
+                    color: "#64748b",
+                    fontSize: 15,
+                    fontWeight: 700,
+                }}
+            >
+                <div style={{ display: "flex" }}>Yağ 12,6 kg</div>
+                <div style={{ display: "flex" }}>Yağsız 67,4 kg</div>
+            </div>
+        </div>
+    );
+}
+
 function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "qr") return <QrVisual />;
     if (type === "chart") return <ChartVisual />;
@@ -688,6 +795,7 @@ function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "markdown") return <MarkdownVisual />;
     if (type === "pdf") return <PdfVisual />;
     if (type === "calorie") return <CalorieVisual />;
+    if (type === "bodyfat") return <BodyFatVisual />;
     return <ToolsVisual />;
 }
 
