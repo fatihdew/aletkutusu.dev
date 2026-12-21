@@ -52,7 +52,20 @@ const YAZI_TIPI_ESLEMELERI: [aranan: string, yerine: string][] = [
     ["Book Antiqua", "Caladea"],
     ["Palatino Linotype", "Caladea"],
     ["Garamond", "Linux Libertine G"],
+    // Added from this site (EK_YAZI_TIPLERI): the same width as Comic Sans MS for
+    // every character, so lines break exactly where PowerPoint breaks them.
+    ["Comic Sans MS", "Comic Relief"],
 ];
+
+/**
+ * Fonts the engine does not ship, served by this site and copied into the
+ * engine's font folder before it starts. Comic Relief (SIL Open Font License,
+ * see OFL.txt beside it) is a metric copy of Comic Sans MS; no bundled font is
+ * close enough, and a narrower one lets text run under pictures beside it.
+ */
+const EK_YAZI_TIPI_ADRESI = "/pdf-motoru/yazi-tipleri/";
+const EK_YAZI_TIPLERI = ["ComicRelief-Regular.ttf", "ComicRelief-Bold.ttf"];
+const YAZI_TIPI_DIZINI = "/instdir/share/fonts/truetype";
 
 const KAYIT_DIZINI = "/instdir/share/registry";
 
@@ -263,6 +276,25 @@ class OfisMotoru {
     }
 }
 
+/**
+ * The extra fonts, or none if they cannot be fetched: the engine still works,
+ * with its default font in their place.
+ */
+async function ekYaziTipleriniGetir(): Promise<{ ad: string; veri: Uint8Array }[]> {
+    try {
+        return await Promise.all(
+            EK_YAZI_TIPLERI.map(async (ad) => {
+                const cevap = await fetch(new URL(EK_YAZI_TIPI_ADRESI + ad, location.href));
+                if (!cevap.ok) throw new Error(`${ad}: ${cevap.status}`);
+                return { ad, veri: new Uint8Array(await cevap.arrayBuffer()) };
+            }),
+        );
+    } catch (hata) {
+        console.debug("[LibreOffice] ek yazı tipleri yüklenemedi:", hata);
+        return [];
+    }
+}
+
 async function wasmiDerle(
     yanit: Response,
     baglantilar: WebAssembly.Imports,
@@ -314,23 +346,31 @@ async function baslat(): Promise<OfisMotoru> {
     // An abort also arrives here, which is how a crash is noticed.
     zhm.Module.print = motorKaydi;
     zhm.Module.printErr = motorKaydi;
+
+    // The two large files come from the browser's own store after the first
+    // visit (see motorOnbellegi.ts); without one the engine downloads them itself.
+    const [dosyalar, yaziTipleri] = await Promise.all([
+        motorDosyalariniHazirla(
+            MOTOR_ADRESI,
+            (oran) => durumuBildir({ asama: "indiriliyor", oran }),
+            YUKLEME_SURESI_SINIRI,
+        ),
+        ekYaziTipleriniGetir(),
+    ]);
+
     // Runs after soffice.js has set up its file system and before LibreOffice
-    // starts, so our settings are read with the rest of the configuration.
+    // starts, so our settings and fonts are read with the engine's own. It runs
+    // before the engine's own files are unpacked, so the folders are made here.
     zhm.Module.preRun = [
         () => {
             const fs = (window as unknown as { FS: EmscriptenFS }).FS;
             fs.mkdirTree(KAYIT_DIZINI);
             fs.writeFile(`${KAYIT_DIZINI}/aletkutusu-ayarlar.xcd`, motorAyarlari());
+            fs.mkdirTree(YAZI_TIPI_DIZINI);
+            for (const { ad, veri } of yaziTipleri) fs.writeFile(`${YAZI_TIPI_DIZINI}/${ad}`, veri);
         },
     ];
 
-    // The two large files come from the browser's own store after the first
-    // visit (see motorOnbellegi.ts); without one the engine downloads them itself.
-    const dosyalar = await motorDosyalariniHazirla(
-        MOTOR_ADRESI,
-        (oran) => durumuBildir({ asama: "indiriliyor", oran }),
-        YUKLEME_SURESI_SINIRI,
-    );
     if (dosyalar) {
         durumuBildir({ asama: "baslatiliyor" });
         zhm.Module.getPreloadedPackage = () => dosyalar.data;

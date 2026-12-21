@@ -26,6 +26,77 @@ function pdfFiltresi(model) {
     return "writer_pdf_Export";
 }
 
+const SUNUM = "com.sun.star.presentation.PresentationDocument";
+/** Import filter of PowerPoint 97-2003 files; its template and show variants add a suffix. */
+const ESKI_POWERPOINT = "MS PowerPoint 97";
+/**
+ * How far text may run past its box (1/100 mm, 3 mm) before it is moved.
+ * PowerPoint itself lets a one-line title overflow its box by a few points;
+ * a line added by a wider replacement font is well beyond this.
+ */
+const TASMA_PAYI = 300;
+
+/** The import filter LibreOffice picked for the document, e.g. "MS PowerPoint 97". */
+function acilisFiltresi(model) {
+    for (const arg of model.getArgs()) {
+        if (arg.Name === "FilterName") return String(arg.Value?.val ?? arg.Value);
+    }
+    return "";
+}
+
+/**
+ * Makes slide text sit where PowerPoint puts it.
+ *
+ * Old .ppt files: LibreOffice turns on "shrink text to fit the box" for many
+ * text boxes, but PowerPoint draws that text at full size and lets it run past
+ * the box (checked against PowerPoint: none of the boxes that LibreOffice
+ * shrank in a test deck had autofit on). A few lines meant to run out of a
+ * small box would otherwise shrink to an unreadable size. The setting is
+ * turned off for these files only; in .pptx it is real.
+ *
+ * Any file: a text box that is centred or bottom-aligned grows upward when its
+ * text does not fit (most often because a missing font was replaced by a wider
+ * one), and a title then runs off the top of the slide. Such text is started at
+ * the top of its box instead, so it only runs downward; what passes the
+ * slide's lower edge is cut off by the page. Text that fits is left as it is.
+ */
+function slaytMetinleriniDuzelt(sekiller, eskiPowerPoint) {
+    const { TOP } = css.drawing.TextVerticalAdjust;
+    const { AUTOFIT, NONE } = css.drawing.TextFitToSizeType;
+    for (let i = 0; i < sekiller.getCount(); i++) {
+        const sekil = sekiller.getByIndex(i);
+        try {
+            if (sekil.supportsService("com.sun.star.drawing.GroupShape")) {
+                slaytMetinleriniDuzelt(sekil, eskiPowerPoint);
+                continue;
+            }
+            if (!sekil.supportsService("com.sun.star.drawing.Text") || !sekil.getString()) continue;
+            if (eskiPowerPoint && sekil.getPropertyValue("TextFitToSize") === AUTOFIT) {
+                sekil.setPropertyValue("TextFitToSize", NONE);
+            }
+
+            // Boxes that already grow keep their size; a turned box would move when resized.
+            if (sekil.getPropertyValue("TextAutoGrowHeight") || sekil.getPropertyValue("RotateAngle") !== 0) continue;
+            if (sekil.getPropertyValue("TextVerticalAdjust") === TOP) continue;
+            // Text that shrinks or stretches to its box does not run out of it.
+            if (sekil.getPropertyValue("TextFitToSize") !== NONE) continue;
+
+            // Letting the box fit its text for a moment tells how tall the text is.
+            const konum = sekil.getPosition();
+            const boyut = sekil.getSize();
+            sekil.setPropertyValue("TextAutoGrowHeight", true);
+            const gereken = sekil.getSize().Height;
+            sekil.setPropertyValue("TextAutoGrowHeight", false);
+            sekil.setSize(boyut);
+            sekil.setPosition(konum);
+
+            if (gereken - boyut.Height > TASMA_PAYI) sekil.setPropertyValue("TextVerticalAdjust", TOP);
+        } catch {
+            // A shape without these properties is left as it is.
+        }
+    }
+}
+
 function hataMesaji(hata) {
     try {
         const istisna = zetajs.catchUnoException(hata);
@@ -47,6 +118,13 @@ zHT.thrPort.onmessage = (event) => {
             ozellik("ReadOnly", true),
         ]);
         if (!model) throw new Error("Belge açılamadı.");
+        if (model.supportsService(SUNUM)) {
+            const eskiPowerPoint = acilisFiltresi(model).startsWith(ESKI_POWERPOINT);
+            const slaytlar = model.getDrawPages();
+            for (let i = 0; i < slaytlar.getCount(); i++) {
+                slaytMetinleriniDuzelt(slaytlar.getByIndex(i), eskiPowerPoint);
+            }
+        }
         const kullanilanFiltre = filter || pdfFiltresi(model);
         model.storeToURL("file://" + to, [
             ozellik("Overwrite", true),
