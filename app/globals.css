@@ -5569,3 +5569,843 @@ html.dark .pdf-options select {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* -------------------------------------------------- */
+/* Günlük Kalori İhtiyacı Hesaplayıcı                   */
+/* -------------------------------------------------- */
+
+.cal-page {
+    position: relative;
+    min-height: calc(100vh - 68px);
+    padding: 72px 24px 110px;
+    overflow: hidden;
+    /* hidden yapışkan sonuç kartını bozar, clip bozmaz; clip'i tanımayan tarayıcılar hidden'da kalır. */
+    overflow: clip;
+}
+
+.cal-page-glow {
+    position: absolute;
+    inset: -180px 0 auto;
+    height: 520px;
+    background: radial-gradient(circle at 50% 20%, rgba(37, 99, 235, 0.14), transparent 62%);
+    pointer-events: none;
+}
+
+.cal-shell {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin-inline: auto;
+}
+
+.cal-heading {
+    max-width: 680px;
+    margin: 0 auto 40px;
+    text-align: center;
+}
+
+.cal-heading h1 {
+    margin-top: 14px;
+    font-size: clamp(2rem, 5vw, 3.15rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+}
+
+.cal-heading p {
+    max-width: 590px;
+    margin: 16px auto 0;
+    color: var(--color-muted);
+    font-size: 1.02rem;
+}
+
+/* Makro renkleri: --cal-color çubuk ve noktalar, --cal-text yazılar için */
+
+.cal-macros .is-protein {
+    --cal-color: #2563eb;
+    --cal-text: #1d4ed8;
+}
+
+.cal-macros .is-yag {
+    --cal-color: #f59e0b;
+    --cal-text: #b45309;
+}
+
+.cal-macros .is-karbonhidrat {
+    --cal-color: #22c55e;
+    --cal-text: #15803d;
+}
+
+.cal-tool {
+    display: grid;
+    gap: 24px;
+}
+
+.cal-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.cal-card {
+    padding: 28px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.cal-card h2 {
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+}
+
+/* Form */
+
+.cal-group {
+    min-width: 0;
+    margin-top: 20px;
+    border: 0;
+}
+
+.cal-group legend {
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.cal-chips {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.cal-chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 7px 6px;
+    border-radius: 10px;
+    color: var(--color-muted);
+    font-size: 0.86rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+.cal-chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.cal-chip:hover {
+    color: var(--color-primary);
+}
+
+.cal-chip.is-active {
+    color: var(--color-primary);
+    background: var(--color-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.cal-chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+.cal-chip:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.cal-chip:has(input:disabled):hover {
+    color: var(--color-muted);
+}
+
+.cal-hint {
+    display: block;
+    margin-top: 6px;
+    color: var(--color-muted);
+    font-size: 0.78rem;
+}
+
+/* Her alan etiket, kutu ve hata için üç satır kaplar; subgrid sayesinde yan yana alanların kutuları,
+   etiketlerden biri iki satıra taşsa bile aynı hizada kalır. */
+.cal-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin-top: 20px;
+}
+
+.cal-field {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 8px;
+    align-content: start;
+}
+
+.cal-field label {
+    align-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.cal-optional {
+    color: var(--color-muted);
+    font-size: 0.74rem;
+    font-weight: 500;
+}
+
+.cal-input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cal-input-wrap:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.cal-input-wrap.has-error {
+    border-color: #dc2626;
+}
+
+.cal-input-wrap input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 0;
+    outline: none;
+    color: var(--color-text);
+    background: transparent;
+    font: inherit;
+    font-size: 1.08rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+}
+
+.cal-input-wrap input::-webkit-outer-spin-button,
+.cal-input-wrap input::-webkit-inner-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+.cal-input-wrap input::placeholder {
+    color: var(--color-muted);
+    font-weight: 500;
+    opacity: 0.55;
+}
+
+.cal-input-wrap > span {
+    padding-right: 14px;
+    color: var(--color-muted);
+    font-weight: 600;
+}
+
+.cal-field-error {
+    color: #dc2626;
+    font-size: 0.8rem;
+}
+
+.cal-activities {
+    display: grid;
+    gap: 8px;
+}
+
+.cal-activity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.cal-activity:hover {
+    border-color: rgba(37, 99, 235, 0.35);
+}
+
+.cal-activity.is-active {
+    border-color: rgba(37, 99, 235, 0.45);
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.cal-activity input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-primary);
+    cursor: inherit;
+}
+
+.cal-activity-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cal-activity-text strong {
+    font-size: 0.88rem;
+}
+
+.cal-activity-text small {
+    color: var(--color-muted);
+    font-size: 0.76rem;
+}
+
+.cal-activity-factor {
+    flex-shrink: 0;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-activity.is-active .cal-activity-factor {
+    color: var(--color-primary);
+}
+
+.cal-note {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(37, 99, 235, 0.06);
+    color: var(--color-muted);
+    font-size: 0.84rem;
+}
+
+.cal-note svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--color-primary);
+}
+
+.cal-privacy {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-muted);
+    font-size: 0.82rem;
+}
+
+/* Sonuç */
+
+.cal-result {
+    position: sticky;
+    top: 92px;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    background: linear-gradient(160deg, var(--color-card), rgba(37, 99, 235, 0.04));
+}
+
+.cal-result-label {
+    color: var(--color-primary);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.cal-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.cal-value {
+    margin-top: 6px;
+    font-size: clamp(2.8rem, 8vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-result.is-empty .cal-value {
+    color: var(--color-muted);
+}
+
+.cal-unit {
+    margin-top: 2px;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.cal-badge {
+    margin-top: 12px;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    color: var(--color-primary);
+    background: rgba(37, 99, 235, 0.1);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.cal-result.is-empty .cal-badge {
+    color: var(--color-muted);
+    background: rgba(148, 163, 184, 0.15);
+}
+
+.cal-summary p {
+    max-width: 360px;
+    margin-top: 10px;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.cal-warning {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.1);
+    font-size: 0.84rem;
+    text-align: left;
+}
+
+.cal-warning svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.cal-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.cal-details div {
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.cal-details dt {
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.cal-details dd {
+    margin-top: 4px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-formula {
+    margin-top: 16px;
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Makrolar ve hedefler */
+
+.cal-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+}
+
+.cal-card-intro {
+    margin-top: 6px;
+    color: var(--color-muted);
+    font-size: 0.86rem;
+}
+
+.cal-macro-bar {
+    display: flex;
+    height: 12px;
+    margin-top: 18px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--color-border);
+}
+
+.cal-macro-bar span {
+    flex-shrink: 0;
+    height: 100%;
+    background: var(--cal-color);
+    box-shadow: inset -2px 0 0 var(--color-card);
+    transition: width 0.35s var(--ease);
+}
+
+.cal-macro-bar span:last-child {
+    box-shadow: none;
+}
+
+.cal-macro-list {
+    margin-top: 10px;
+}
+
+.cal-macro-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.cal-macro-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--cal-color);
+}
+
+.cal-macro-name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cal-macro-name strong {
+    font-size: 0.92rem;
+}
+
+.cal-macro-name small,
+.cal-macro-value small {
+    color: var(--color-muted);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-macro-value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+}
+
+.cal-macro-value strong {
+    color: var(--cal-text);
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-extras {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.cal-extras div {
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.cal-extras dt {
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.cal-extras dd {
+    margin-top: 2px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-extras small {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-muted);
+    font-size: 0.72rem;
+}
+
+.cal-goals table {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.9rem;
+}
+
+.cal-goals th {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+.cal-goals td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--color-border);
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-goals th:last-child,
+.cal-goals td:last-child {
+    text-align: right;
+}
+
+.cal-goals td:not(:first-child) {
+    white-space: nowrap;
+}
+
+.cal-goals td:first-child {
+    font-weight: 600;
+}
+
+.cal-goals tr:last-child td {
+    border-bottom: 0;
+}
+
+.cal-goals tr.is-current td {
+    color: var(--color-primary);
+    background: rgba(37, 99, 235, 0.08);
+    font-weight: 700;
+}
+
+.cal-goals tr.is-current td:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.cal-goals tr.is-current td:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.cal-goals td.is-low,
+.cal-goals tr.is-current td.is-low {
+    color: #c2410c;
+}
+
+.cal-goals td svg {
+    display: inline-block;
+    margin-left: 6px;
+    vertical-align: -2px;
+}
+
+.cal-you {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    color: var(--color-card);
+    background: var(--color-primary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cal-source {
+    margin-top: 16px;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+/* Formül karşılaştırması */
+
+.cal-formula-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.cal-formula-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.cal-formula-card.is-current {
+    border-color: rgba(37, 99, 235, 0.45);
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.cal-formula-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.cal-formula-head strong {
+    font-size: 0.95rem;
+}
+
+.cal-formula-head .cal-you {
+    margin-left: 0;
+}
+
+.cal-formula-year {
+    color: var(--color-muted);
+    font-size: 0.76rem;
+}
+
+.cal-formula-value {
+    margin: 6px 0 4px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-formula-value.is-missing {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+
+.cal-formula-card code {
+    color: var(--color-muted);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Koyu tema */
+
+html.dark .cal-macros .is-protein {
+    --cal-color: #3b82f6;
+    --cal-text: #93c5fd;
+}
+
+html.dark .cal-macros .is-yag {
+    --cal-text: #fcd34d;
+}
+
+html.dark .cal-macros .is-karbonhidrat {
+    --cal-text: #86efac;
+}
+
+html.dark .cal-result-label,
+html.dark .cal-note svg,
+html.dark .cal-chip:hover,
+html.dark .cal-chip.is-active,
+html.dark .cal-activity.is-active .cal-activity-factor,
+html.dark .cal-badge,
+html.dark .cal-goals tr.is-current td {
+    color: var(--color-accent);
+}
+
+html.dark .cal-chip:has(input:disabled):hover {
+    color: var(--color-muted);
+}
+
+html.dark .cal-chip.is-active,
+html.dark .cal-badge {
+    background: rgba(96, 165, 250, 0.14);
+}
+
+html.dark .cal-activity.is-active,
+html.dark .cal-formula-card.is-current {
+    border-color: rgba(96, 165, 250, 0.45);
+    background: rgba(96, 165, 250, 0.1);
+}
+
+html.dark .cal-note,
+html.dark .cal-goals tr.is-current td {
+    background: rgba(96, 165, 250, 0.08);
+}
+
+html.dark .cal-you {
+    color: var(--color-bg);
+    background: var(--color-accent);
+}
+
+html.dark .cal-field-error {
+    color: #f87171;
+}
+
+html.dark .cal-input-wrap input,
+html.dark .cal-activity input {
+    color-scheme: dark;
+}
+
+html.dark .cal-warning {
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.12);
+}
+
+html.dark .cal-goals td.is-low,
+html.dark .cal-goals tr.is-current td.is-low {
+    color: #fdba74;
+}
+
+@media (max-width: 860px) {
+    .cal-workspace,
+    .cal-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cal-result {
+        position: static;
+    }
+}
+
+@media (max-width: 720px) {
+    .cal-formula-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .cal-page {
+        padding: 48px 16px 80px;
+    }
+
+    .cal-card {
+        padding: 20px;
+    }
+
+    .cal-chip {
+        font-size: 0.8rem;
+    }
+
+    .cal-goals th,
+    .cal-goals td {
+        padding: 10px 8px;
+    }
+}

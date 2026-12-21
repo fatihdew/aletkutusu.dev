@@ -7,6 +7,7 @@ import {
   Ruler,
   FileCode,
   FileOutput,
+  Flame,
 } from "lucide-react";
 import type { Tool } from "@/components/ToolCard";
 
@@ -53,6 +54,15 @@ export const tools: Tool[] = [
     category: "Sağlık",
     icon: Activity,
     href: "/vucut-kitle-indeksi-hesaplayici",
+    comingSoon: false,
+  },
+  {
+    name: "Günlük Kalori İhtiyacı Hesaplayıcı",
+    description:
+        "Bazal metabolizmanızı, günlük kalori ihtiyacınızı ve makro dağılımınızı hesaplayın.",
+    category: "Sağlık",
+    icon: Flame,
+    href: "/gunluk-kalori-ihtiyaci-hesaplayici",
     comingSoon: false,
   },
   {

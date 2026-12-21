@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
         {
             url: `${siteUrl}/`,
-            lastModified: new Date("2026-12-20"),
+            lastModified: new Date("2026-12-21"),
             changeFrequency: "weekly",
             priority: 1,
         },
@@ -40,6 +40,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.9,
         },
         {
+            url: `${siteUrl}/gunluk-kalori-ihtiyaci-hesaplayici`,
+            lastModified: new Date("2026-12-21"),
+            changeFrequency: "monthly",
+            priority: 0.9,
+        },
+        {
             url: `${siteUrl}/birim-donusturucu`,
             lastModified: new Date("2026-12-20"),
             changeFrequency: "monthly",
@@ -59,7 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
         {
             url: `${siteUrl}/gizlilik`,
-            lastModified: new Date("2026-12-20"),
+            lastModified: new Date("2026-12-21"),
             changeFrequency: "yearly",
             priority: 0.3,
         },

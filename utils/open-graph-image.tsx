@@ -14,7 +14,8 @@ type OpenGraphVisual =
     | "bmi"
     | "units"
     | "markdown"
-    | "pdf";
+    | "pdf"
+    | "calorie";
 
 type OpenGraphImageOptions = {
     badge: string;
@@ -584,6 +585,99 @@ function PdfVisual() {
     );
 }
 
+/** A daily calorie figure over its protein, fat and carbohydrate split. */
+function CalorieVisual() {
+    const makrolar = [
+        { ad: "Protein", renk: "#2563eb", genislik: 50 },
+        { ad: "Yağ", renk: "#f59e0b", genislik: 60 },
+        { ad: "Karb.", renk: "#22c55e", genislik: 88 },
+    ];
+
+    return (
+        <div
+            style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                width: 224,
+            }}
+        >
+            <div
+                style={{
+                    display: "flex",
+                    color: "#0f172a",
+                    fontSize: 60,
+                    fontWeight: 800,
+                    letterSpacing: -3,
+                    lineHeight: 1,
+                }}
+            >
+                2.150
+            </div>
+            <div
+                style={{
+                    display: "flex",
+                    marginTop: 8,
+                    color: "#64748b",
+                    fontSize: 18,
+                    fontWeight: 700,
+                }}
+            >
+                kcal / gün
+            </div>
+            <div
+                style={{
+                    display: "flex",
+                    width: 198,
+                    height: 12,
+                    marginTop: 22,
+                    overflow: "hidden",
+                    borderRadius: 999,
+                }}
+            >
+                {makrolar.map((makro) => (
+                    <div
+                        key={makro.ad}
+                        style={{
+                            display: "flex",
+                            width: makro.genislik,
+                            height: 12,
+                            background: makro.renk,
+                        }}
+                    />
+                ))}
+            </div>
+            <div
+                style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    width: 198,
+                    marginTop: 12,
+                    color: "#64748b",
+                    fontSize: 15,
+                    fontWeight: 700,
+                }}
+            >
+                {makrolar.map((makro) => (
+                    <div key={makro.ad} style={{ display: "flex", alignItems: "center" }}>
+                        <div
+                            style={{
+                                display: "flex",
+                                width: 9,
+                                height: 9,
+                                marginRight: 6,
+                                borderRadius: 999,
+                                background: makro.renk,
+                            }}
+                        />
+                        {makro.ad}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "qr") return <QrVisual />;
     if (type === "chart") return <ChartVisual />;
@@ -593,6 +687,7 @@ function Visual({ type }: { type: OpenGraphVisual }) {
     if (type === "units") return <UnitsVisual />;
     if (type === "markdown") return <MarkdownVisual />;
     if (type === "pdf") return <PdfVisual />;
+    if (type === "calorie") return <CalorieVisual />;
     return <ToolsVisual />;
 }
 

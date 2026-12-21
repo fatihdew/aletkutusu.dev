@@ -26,7 +26,7 @@ export default function PrivacyPage() {
                             aletkutusu.dev&apos;i kullanırken bilgilerinize ne olduğunu kısa ve
                             açık şekilde anlatıyoruz.
                         </p>
-                        <p className="privacy-updated">Son güncelleme: 20 Aralık 2026</p>
+                        <p className="privacy-updated">Son güncelleme: 21 Aralık 2026</p>
                     </header>
 
                     <div className="privacy-content">
@@ -75,6 +75,12 @@ export default function PrivacyPage() {
                                     <strong>Vücut Kitle İndeksi Hesaplayıcı:</strong> Boy ve
                                     kilo bilgileriniz yalnızca tarayıcınızda hesaplanır;
                                     sunucuya gönderilmez ve saklanmaz.
+                                </li>
+                                <li>
+                                    <strong>Günlük Kalori İhtiyacı Hesaplayıcı:</strong> Yaş,
+                                    boy, kilo, yağ oranı ve aktivite bilgileriniz yalnızca
+                                    tarayıcınızda hesaplanır; sunucuya gönderilmez ve
+                                    saklanmaz.
                                 </li>
                                 <li>
                                     <strong>Birim Dönüştürücü:</strong> Girdiğiniz değerler
